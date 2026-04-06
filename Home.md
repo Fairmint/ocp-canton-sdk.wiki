@@ -57,7 +57,7 @@ src/
 ├── utils/
 │   ├── typeConversions.ts  # DAML ↔ OCF conversions
 │   └── TransactionBatch.ts # Multi-command helper
-└── OcpClient.ts            # Facade wiring to LedgerJsonApiClient
+└── OcpClient.ts            # Facade; consumes injected ledger (and optional validator) clients
 
 test/
 ├── createOcf/              # Unit tests (mock-based)
@@ -131,15 +131,23 @@ Each operation exports: `Params`, `Result`, function, and optionally `buildXComm
 
 ### OcpClient API (consumer-facing)
 
-The `OcpClient` is the primary API surface. Methods are organized by entity type:
+The `OcpClient` is the primary API surface. Construct it with **`LedgerJsonApiClient`** (required) and **`ValidatorApiClient`** (optional), typically from `new Canton({ ... })` in `@fairmint/canton-node-sdk`. The SDK does not build hidden clients; the same instances you pass in are exposed as `ocp.ledger` and `ocp.validator`.
+
+Methods are grouped under namespaces such as `OpenCapTable` (reads, cap-table batch updates) and extensions for payments.
 
 ```typescript
+import { Canton } from '@fairmint/canton-node-sdk';
+import { OcpClient } from '@open-captable-protocol/canton';
+
+const canton = new Canton({ network: 'localnet' });
+const ocp = new OcpClient({ ledger: canton.ledger, validator: canton.validator });
+
 // All get() methods return ContractResult<T> with { data, contractId }
 const { data: issuer } = await ocp.OpenCapTable.issuer.get({ contractId: '...' });
 console.log(issuer.object_type); // 'ISSUER' - discriminated union
 console.log(issuer.legal_name);
 
-// Batch operations
+// Batch cap table updates (UpdateCapTable)
 const batch = ocp.OpenCapTable.capTable.update({
   capTableContractId: '...',
   actAs: ['issuerParty'],

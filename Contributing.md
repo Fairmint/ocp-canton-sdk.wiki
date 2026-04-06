@@ -355,7 +355,7 @@ src/
 ├── types/              # Shared TypeScript types
 ├── utils/              # Shared utilities
 │   └── typeConversions.ts
-└── OcpClient.ts        # Main client
+└── OcpClient.ts        # Main client (inject ledger + optional validator from canton-node-sdk)
 ```
 
 ### Dependencies

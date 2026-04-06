@@ -71,8 +71,8 @@ type OcfCreateData =
 ### Fluent Batch Builder API
 
 ```typescript
-// New primary API
-const result = await ocp.capTable
+// Primary API (on OcpClient)
+const result = await ocp.OpenCapTable.capTable
   .update({
     capTableContractId,
     featuredAppRightContractDetails,
@@ -162,6 +162,8 @@ unchanged as they query individual contracts.
 
 ## File Structure
 
+**Shipped layout:** Batch builder and DAML command assembly live under `functions/OpenCapTable/capTable/`; OCF→DAML conversion is dispatched from `capTable/ocfToDaml.ts` into **per-entity** `*DataToDaml` modules (see [[Home]] — *Entity folder organization*), not a single `src/utils/ocfToDaml.ts`.
+
 ```
 src/
 ├── functions/OpenCapTable/
@@ -202,7 +204,7 @@ src/
 ### Phase 3: Integration & Documentation
 
 1. Add integration tests for batch operations
-2. Update `OcpClient` to expose batch API
+2. **Done:** `OcpClient` exposes the batch API as `ocp.OpenCapTable.capTable.update(...)` (runtime clients injected as `{ ledger, validator? }`).
 3. Update documentation with examples
 4. Remove old individual create/edit/delete functions
 
@@ -220,7 +222,7 @@ src/
 
 - Breaking change for existing consumers
 - Learning curve for new batch API
-- Initial implementation effort (~2-3 days)
+- Non-trivial initial implementation effort
 
 ### Risks
 
