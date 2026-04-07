@@ -242,7 +242,7 @@ const amount = typeof data.amount === 'number' ? data.amount.toString() : data.a
 9. **Pinned dependencies** — ALWAYS use exact versions without `^` or `~`
    - ✅ Correct: `"jsonwebtoken": "9.0.3"`
    - ❌ Wrong: `"jsonwebtoken": "^9.0.3"` or `"~9.0.3"`
-   - peerDependencies should use ranges (e.g. `">=0.2.133 <0.3.0"`)
+   - peerDependencies should use ranges (e.g. `">=0.2.147 <0.3.0"`, match `package.json`)
 10. **DRY code** — Extract duplicated logic into reusable helpers
 
 ## Testing Strategy
@@ -378,6 +378,7 @@ When upgrading `@fairmint/open-captable-protocol-daml-js`:
 1. Check release notes for breaking changes in field types
 2. Run `npm run test:integration` (not just unit tests)
 3. Verify OCF-to-DAML converters encode union types correctly
+4. **0.2.147+** — the package no longer applies a postinstall patch; `npm ci` / `npm install` is sufficient
 
 ## NPM Publishing
 
@@ -394,12 +395,12 @@ merged to `main`.
    - Increments the patch version in `package.json`
    - Generates a changelog from commits since last release
    - Publishes to NPM
-   - Creates and pushes a git tag (e.g., `v0.2.79`)
+   - Creates and pushes a git tag matching the published version (e.g. `v0.2.120`)
    - Deploys documentation to GitHub Pages
 
 ### Version Bumping
 
-- **Patch bumps** (0.2.78 → 0.2.79): Automatic on every merge to main
+- **Patch bumps** (e.g. 0.2.119 → 0.2.120): Automatic on every merge to main
 - **Minor/Major bumps**: Manually update `package.json` version before merging
 
 ### Manual Release (Local)

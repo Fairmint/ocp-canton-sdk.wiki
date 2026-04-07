@@ -6,7 +6,7 @@ Published at: [ocp.canton.fairmint.com](https://ocp.canton.fairmint.com/)
 
 ## Local setup
 
-- Node 18+
+- Node 20+ (main CI uses 22)
 - Install deps:
 
 ```bash
