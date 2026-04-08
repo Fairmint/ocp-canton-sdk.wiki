@@ -12,27 +12,9 @@ The OCP Canton SDK currently uses individual DAML choices for each OCF entity op
 contract has evolved to use a unified batch `UpdateCapTable` choice that handles all creates, edits,
 and deletes in a single atomic transaction.
 
-### Current SDK Architecture
+### Current SDK Architecture (writes)
 
-```
-src/functions/OpenCapTable/
-├── stakeholder/
-│   ├── addStakeholder.ts       # Uses choice: 'CreateStakeholder'
-│   ├── editStakeholder.ts      # Uses choice: 'EditStakeholder'
-│   └── deleteStakeholder.ts    # Uses choice: 'DeleteStakeholder'
-├── stockClass/
-│   ├── addStockClass.ts
-│   ├── editStockClass.ts
-│   └── deleteStockClass.ts
-└── ... (21 entity folders, ~63 files)
-```
-
-Each function:
-
-1. Takes entity-specific parameters
-2. Converts OCF data to DAML format
-3. Calls `buildCapTableCommand()` with an individual choice name
-4. Returns a single command
+Batch **`UpdateCapTable`** is the primary write path: `OcpClient.OpenCapTable.capTable.update(...)` → `CapTableBatch` (`create` / `edit` / `delete` / `execute`). OCF→DAML conversion is dispatched from `capTable/ocfToDaml.ts` into **per-entity** `*DataToDaml` modules (see [[Home]] — *Entity folder organization*). Per-entity folders still hold converters and `get*AsOcf` readers; they are not a parallel set of legacy `CreateX` choice wrappers in the shipped tree.
 
 ### DAML Contract Reality
 
@@ -134,26 +116,7 @@ export class CapTableBatch {
 
 ### Data Conversion Strategy
 
-Instead of 48 separate `*DataToDaml.ts` files, use a centralized converter:
-
-```typescript
-// src/utils/ocfToDaml.ts
-export function convertToDaml<T extends OcfEntityType>(
-  type: T,
-  data: OcfDataTypeFor<T>
-): DamlDataTypeFor<T> {
-  switch (type) {
-    case 'stakeholder':
-      return stakeholderToDaml(data as OcfStakeholder);
-    case 'stockClass':
-      return stockClassToDaml(data as OcfStockClass);
-    // ... all 48 types
-  }
-}
-```
-
-The individual converter functions (`stakeholderToDaml`, `stockClassToDaml`, etc.) can be extracted
-from existing code.
+**Shipped:** a single `convertToDaml()` **dispatcher** in `capTable/ocfToDaml.ts` that routes to per-entity `*DataToDaml` modules (one folder per OCF entity type), not a monolithic `src/utils/ocfToDaml.ts`.
 
 ### Read Operations
 
@@ -162,51 +125,17 @@ unchanged as they query individual contracts.
 
 ## File Structure
 
-**Shipped layout:** Batch builder and DAML command assembly live under `functions/OpenCapTable/capTable/`; OCF→DAML conversion is dispatched from `capTable/ocfToDaml.ts` into **per-entity** `*DataToDaml` modules (see [[Home]] — *Entity folder organization*), not a single `src/utils/ocfToDaml.ts`.
-
-```
-src/
-├── functions/OpenCapTable/
-│   ├── capTable/
-│   │   ├── CapTableBatch.ts        # New batch builder
-│   │   ├── buildUpdateCommand.ts   # Builds UpdateCapTable choice
-│   │   └── types.ts                # Batch-related types
-│   ├── converters/                  # Extracted from existing code
-│   │   ├── stakeholderToDaml.ts
-│   │   ├── stockClassToDaml.ts
-│   │   └── ...
-│   └── readers/                     # get*AsOcf functions (unchanged)
-│       ├── getStakeholderAsOcf.ts
-│       └── ...
-├── types/
-│   ├── ocfEntities.ts               # All 48 OCF entity types
-│   └── native.ts                    # Native TypeScript interfaces
-└── utils/
-    ├── ocfToDaml.ts                 # Centralized conversion
-    └── ocfMetadata.ts               # Entity type registry
-```
+**Shipped layout:** `capTable/CapTableBatch.ts`, `buildUpdateCapTableCommand`, `batchTypes.ts`, archive helpers, and `getCapTableState` / `classifyIssuerCapTables` (package-scoped CapTable template via `OCP_TEMPLATES.capTable`). Converters remain under each entity folder; `capTable/ocfToDaml.ts` is the dispatcher only.
 
 ## Migration Path
 
-### Phase 1: Implement Batch API
+| Phase | Intent | Status |
+| ----- | ------ | ------ |
+| 1 | Batch API (`CapTableBatch`, types, tests) | **Done** |
+| 2 | Extend batch unions / converters for any remaining OCF types | Ongoing as DAML + SDK evolve |
+| 3 | Integration tests, docs, `OcpClient` surface | **Done** for batch + cap-table state (`classify`, `getState`) + `archive`; full multi-entity integration coverage still grows with the test suite |
 
-1. Implement `CapTableBatch` class with fluent builder pattern
-2. Add centralized converters extracted from existing code
-3. Add type definitions for batch operations
-4. Add unit tests for batch builder
-
-### Phase 2: Add Missing Entity Types
-
-1. Add 27 new entity types to converters
-2. Add type definitions for new entities
-3. Update `ocfMetadata.ts` registry
-
-### Phase 3: Integration & Documentation
-
-1. Add integration tests for batch operations
-2. **Done:** `OcpClient` exposes the batch API as `ocp.OpenCapTable.capTable.update(...)` (runtime clients injected as `{ ledger, validator? }`).
-3. Update documentation with examples
-4. Remove old individual create/edit/delete functions
+**Note:** `archiveFullCapTable` / `getSystemOperatorPartyId` are library exports for explorer/CLI; they are not duplicated on `OcpClient`.
 
 ## Consequences
 
@@ -228,6 +157,10 @@ src/
 
 - Individual choices may still work in current DAML version
 - Need to verify `UpdateCapTable` choice is deployed and working
+
+## Post-acceptance: CapTable discovery (package line)
+
+State reads and archive context use the CapTable template ID from the pinned DAML JS package so the SDK tracks **one supported package line**. Multiple active CapTables on that template for the same issuer are rejected. Archive uses the live contract’s `templateId` and `context.system_operator` so archiving stays consistent across template versions.
 
 ## Open Questions
 

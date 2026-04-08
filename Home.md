@@ -154,6 +154,10 @@ const batch = ocp.OpenCapTable.capTable.update({
 });
 batch.create('stakeholder', stakeholderData);
 await batch.execute();
+
+// Cap table snapshot (replication): null if none; errors if >1 active CapTable on the supported template
+const state = await ocp.OpenCapTable.capTable.getState(issuerPartyId);
+const classification = await ocp.OpenCapTable.capTable.classify(issuerPartyId); // 'current' | 'none'
 ```
 
 ### Internal function pattern
@@ -457,15 +461,20 @@ For `stockClassConversionRatioAdjustmentDataToDaml`:
 
 ### Stale issuer contract reference (`CONTRACT_EVENTS_NOT_FOUND` during extraction)
 
-**Root cause:** The CapTable contract stores the issuer as a single `contractId` in `payload.issuer`. `getCapTableState` handles a stale reference gracefully, but extractors must respect its validation rather than re-reading raw contract IDs.
+**Root cause:** The CapTable stores the issuer as a single `contractId` in `payload.issuer`. If that contract is archived or missing, issuer rows are omitted from `entities` / `contractIds`, but `issuerContractId` on the state object still reflects the payload reference.
 
-**Fix:** The extractor now only fetches the issuer from `cantonState.contractIds` (validated by `getCapTableState`).
+**Fix:** Extractors should use `cantonState.contractIds.get('issuer')` (populated only when the issuer contract resolves) instead of re-reading raw payload IDs.
 
-### Multi-repo SDK sharing (archiveFullCapTable)
+### Cap table template line and state reads
 
-- Accept `LedgerJsonApiClient` (not full `OcpClient`) to maximize reusability
-- Use optional parameters for values callers may already have
-- Consumers can't use new SDK exports until the SDK is published — plan multi-repo PRs accordingly
+`getCapTableState` / `classifyIssuerCapTables` query active contracts using the CapTable template ID from the pinned `@fairmint/open-captable-protocol-daml-js` package (`OCP_TEMPLATES.capTable`). Older package lines on the ledger are ignored for “current” classification. **More than one** active CapTable on that template for the same issuer party is treated as a schema error.
+
+### Multi-repo SDK sharing (`archiveFullCapTable`, `getSystemOperatorPartyId`)
+
+- These live in `src/functions/OpenCapTable/capTable/archiveFullCapTable.ts` and take `LedgerJsonApiClient` (not `OcpClient`) so explorer/CLI can reuse them.
+- Archive resolves **`templateId`** and **`context.system_operator`** from the live CapTable (version-aware). Optional `systemOperatorPartyId` skips the read when the caller already has it.
+- `archiveFullCapTable` matches the caller’s `capTableContractId` when provided so the correct table is archived if multiple were ever visible.
+- Consumers need a published SDK release to pick up new exports — coordinate multi-repo changes accordingly.
 
 ## Architecture Decision Records (ADRs)
 
