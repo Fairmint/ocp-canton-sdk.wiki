@@ -6,7 +6,7 @@ Published at: [ocp.canton.fairmint.com](https://ocp.canton.fairmint.com/)
 
 ## Local setup
 
-- Node 20+ (main CI uses 22)
+- Node 22+ (align with CI; publish workflow pins 22.14)
 - Install deps:
 
 ```bash
@@ -22,8 +22,7 @@ open docs/index.html
 
 ## CI publishing
 
-A workflow at `.github/workflows/docs.yml` builds docs on pushes to `main` and deploys to GitHub
-Pages.
+There is **no** `docs.yml`. **`.github/workflows/publish.yml`** runs `npm run docs` and deploys **`docs/`** to GitHub Pages on pushes to **`main`** (and on **`workflow_dispatch`**). **`ci.yml`** also runs `npm run docs` as a check on pushes (build only, no deploy).
 
 ### One-time repo setup
 
@@ -31,7 +30,7 @@ Pages.
   - Build and deployment: "GitHub Actions"
 - Ensure Actions permissions allow GitHub Pages deployments.
 
-No secrets are required; it uses `GITHUB_TOKEN` with pages:write.
+Uses `GITHUB_TOKEN` (e.g. `pages:write` on the publish job); no extra secrets for Pages deploy.
 
 ## Customizing
 

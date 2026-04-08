@@ -386,32 +386,30 @@ When upgrading `@fairmint/open-captable-protocol-daml-js`:
 
 ## NPM Publishing
 
-The package `@open-captable-protocol/canton` is automatically published to NPM when changes are
-merged to `main`.
+Releases run from **`.github/workflows/publish.yml`** on pushes to `main` or **`workflow_dispatch`**.
 
 ### How It Works
 
-1. **Create a PR** with your changes
-2. **Get it reviewed** and approved
-3. **Merge to main** — CI automatically:
-   - Builds the package and runs tests
-   - Runs integration smoke tests
-   - Increments the patch version in `package.json`
-   - Generates a changelog from commits since last release
-   - Publishes to NPM
-   - Creates and pushes a git tag matching the published version (e.g. `v0.2.120`)
-   - Deploys documentation to GitHub Pages
+1. **PR → merge to `main`** (with review as usual).
+2. **Publish workflow:** installs deps, initializes the OCF submodule, **`npm run build`**, **`npm run prepare-release`** (patch bump + changelog unless you already set minor/major in `package.json`), then **`npm publish`**.
+3. **npm Trusted Publishing (OIDC):** the job sets **`id-token: write`**, uses Node **22.14**, and upgrades to **npm 11.10.0** (per workflow comments). It does **not** set **`NODE_AUTH_TOKEN`**. With [Trusted Publisher](https://docs.npmjs.com/trusted-publishers) configured for this repo on npmjs.org, **no long-lived `NPM_TOKEN` secret** is needed for that workflow.
+4. **Tag:** creates and pushes **`v<version>`** from `package.json`.
+5. **Docs:** **`npm run docs`**, then deploys **`docs/`** to GitHub Pages.
+
+PR validation (lint, tests, doc generation check) lives in **`ci.yml`** and related workflows — not in `publish.yml`.
 
 ### Version Bumping
 
-- **Patch bumps** (e.g. 0.2.119 → 0.2.120): Automatic on every merge to main
-- **Minor/Major bumps**: Manually update `package.json` version before merging
+- **Patch:** `prepare-release` on each main merge (typical).
+- **Minor/Major:** set `version` in `package.json` before merging.
 
 ### Manual Release (Local)
 
+Local **`npm publish`** is separate from CI: use **`npm login`** or a token the way npm documents for your machine — not the OIDC path above.
+
 ```bash
-npm run prepare-release   # Bumps version, generates changelog
-npm publish               # Publishes to NPM (requires NPM_TOKEN)
+npm run prepare-release   # bumps version, changelog
+npm publish
 ```
 
 ## Troubleshooting

@@ -328,6 +328,8 @@ The CI pipeline will fail if any of these checks do not pass.
 
 ### Git Commit Messages
 
+Automated npm releases from `main` are outlined on [[Home]] (NPM Publishing).
+
 - Use conventional commits format: `type(scope): description`
 - Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`
 - Keep first line under 72 characters
