@@ -38,13 +38,13 @@ type OcfCreateData =
 // ... 45 more variants
 ```
 
-### Problems with Current Approach
+### Problems motivating this change (pre-batch SDK)
 
 1. **Not aligned with DAML contract**: Individual choices may be deprecated or removed
 2. **No batch support**: Cannot create multiple entities atomically
-3. **Maintenance burden**: 48 entity types × 3 operations = 144 separate functions
-4. **27 unsupported entities**: SDK only supports 21 of 48 available entity types
-5. **Inconsistent patterns**: Some entities have different function signatures
+3. **Maintenance burden**: Many per-choice entry points and parallel call sites to keep consistent as the surface grew
+4. **Fragmented coverage vs unified unions**: The CapTable contract’s OCF unions were not reflected by a single write path; gaps and drift were harder to spot than with one batch-aligned pipeline
+5. **Inconsistent patterns**: Entities differed in signatures, validation, and how they reached DAML
 
 ## Decision
 
@@ -111,7 +111,7 @@ export class CapTableBatch {
 1. **Atomic transactions**: Multiple operations in one ledger command
 2. **Type-safe**: TypeScript discriminated unions provide compile-time checks
 3. **Extensible**: Adding new entity types requires only adding to the union
-4. **DRY**: Single `convertToDaml()` dispatch instead of 48 converter files
+4. **DRY**: Single `convertToDaml()` dispatch instead of separate logic spread across per-entity converter modules
 5. **Matches DAML**: Direct mapping to the `UpdateCapTable` choice
 
 ### Data Conversion Strategy
@@ -143,7 +143,7 @@ unchanged as they query individual contracts.
 
 - Atomic multi-entity transactions
 - 75% reduction in boilerplate code
-- Single write path aligned with DAML `UpdateCapTable` unions; **full coverage of all 48 entity kinds** is subject to Phase 2 (ongoing) as converters and unions extend
+- Single write path aligned with DAML `UpdateCapTable` unions; the batch path dispatches **all `OcfEntityType`** via `convertToDaml` in-repo—Phase 2 remains for ongoing DAML/OCF and union evolution
 - Better alignment with DAML contract design
 - Easier to add new entity types in the future
 
