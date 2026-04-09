@@ -143,7 +143,7 @@ unchanged as they query individual contracts.
 
 - Atomic multi-entity transactions
 - 75% reduction in boilerplate code
-- Full coverage of all 48 entity types
+- Single write path aligned with DAML `UpdateCapTable` unions; **full coverage of all 48 entity kinds** is subject to Phase 2 (ongoing) as converters and unions extend
 - Better alignment with DAML contract design
 - Easier to add new entity types in the future
 

@@ -6,7 +6,7 @@ This page indexes Architecture Decision Records for the OCP Canton SDK.
 
 | ADR | Status | Date | Summary |
 | --- | ------ | ---- | ------- |
-| [[ADR-001-Batch-Cap-Table-Updates\|ADR-001]] | Accepted | 2026-01-12 | Batch Cap Table Updates API using fluent builder pattern |
+| [[ADR-001-Batch-Cap-Table-Updates\|ADR-001]] | Accepted | 2026-01-12 | Primary cap-table writes: batch `UpdateCapTable` via fluent builder |
 
 ## What is an ADR?
 

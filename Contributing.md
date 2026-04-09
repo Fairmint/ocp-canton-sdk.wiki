@@ -52,6 +52,8 @@ Use the type conversion utilities from `src/utils/typeConversions.ts`:
 
 ### Create Function Pattern
 
+**Cap table writes:** Use batch **`UpdateCapTable`** via `OcpClient.OpenCapTable.capTable.update()` / `CapTableBatch` as the primary path for creates, edits, and deletes on the CapTable (see [[ADR-001-Batch-Cap-Table-Updates|ADR-001]]). Per-choice `Create{Entity}` / `buildCreate...Command` patterns below still apply where you exercise legacy issuer-scoped choices or mirror the same field-mapping discipline in `*DataToDaml` converters.
+
 All "create" functions should follow this consistent pattern:
 
 ```typescript

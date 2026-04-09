@@ -467,6 +467,9 @@ For `stockClassConversionRatioAdjustmentDataToDaml`:
 
 `getCapTableState` / `classifyIssuerCapTables` query active contracts using the CapTable template ID from the pinned `@fairmint/open-captable-protocol-daml-js` package (`OCP_TEMPLATES.capTable`). Older package lines on the ledger are ignored for “current” classification. **More than one** active CapTable on that template for the same issuer party is treated as a schema error.
 
+- Before loading events, `getCapTableState` **validates** each ledger row for the pinned CapTable query: `createdEvent.templateId` must equal `OCP_TEMPLATES.capTable`. A mismatch throws `OcpContractError` with `OcpErrorCodes.SCHEMA_MISMATCH` (message along the lines of “CapTable contract templateId did not match requested template scope”).
+- **`null` state / `none` classification** mean no contract on **that pinned template** — not “the issuer has no CapTable-shaped contract anywhere.” Other package lines are out of scope for this status.
+
 ### Multi-repo SDK sharing (`archiveFullCapTable`, `getSystemOperatorPartyId`)
 
 - These live in `src/functions/OpenCapTable/capTable/archiveFullCapTable.ts` and take `LedgerJsonApiClient` (not `OcpClient`) so explorer/CLI can reuse them.
@@ -480,7 +483,7 @@ See [[ADRs|ADR Index]] for the full index.
 
 | ADR | Status | Date | Summary |
 | --- | ------ | ---- | ------- |
-| [[ADR-001-Batch-Cap-Table-Updates\|ADR-001]] | Accepted | 2026-01-12 | Batch Cap Table Updates API using fluent builder pattern |
+| [[ADR-001-Batch-Cap-Table-Updates\|ADR-001]] | Accepted | 2026-01-12 | Primary cap-table writes: batch `UpdateCapTable` via fluent builder |
 
 **When creating a new ADR:**
 
