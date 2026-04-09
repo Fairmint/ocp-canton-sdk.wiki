@@ -7,7 +7,7 @@
 ## Clone this wiki locally (AI agents: run first)
 
 ```bash
-if [ -d wiki/.git ]; then git -C wiki pull; else git clone https://github.com/fairmint/ocp-canton-sdk.wiki.git wiki; fi
+if [ -d wiki/.git ]; then git -C wiki pull; else git clone https://github.com/Fairmint/ocp-canton-sdk.wiki.git wiki; fi
 ```
 
 ---
@@ -246,7 +246,7 @@ const amount = typeof data.amount === 'number' ? data.amount.toString() : data.a
 9. **Pinned dependencies** — ALWAYS use exact versions without `^` or `~`
    - ✅ Correct: `"jsonwebtoken": "9.0.3"`
    - ❌ Wrong: `"jsonwebtoken": "^9.0.3"` or `"~9.0.3"`
-   - peerDependencies should use ranges (e.g. `">=0.2.147 <0.3.0"`, match `package.json`)
+   - peerDependencies should use ranges (e.g. `">=0.2.154 <0.3.0"`, match `package.json`)
 10. **DRY code** — Extract duplicated logic into reusable helpers
 
 ## Testing Strategy

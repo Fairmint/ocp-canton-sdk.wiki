@@ -18,7 +18,7 @@ Batch **`UpdateCapTable`** is the primary write path: `OcpClient.OpenCapTable.ca
 
 ### DAML Contract Reality
 
-The CapTable contract (v25) exposes a unified `UpdateCapTable` choice:
+The CapTable contract (package line from the pinned `@fairmint/open-captable-protocol-daml-js` release) exposes a unified `UpdateCapTable` choice:
 
 ```typescript
 interface UpdateCapTable {
