@@ -369,6 +369,14 @@ Force a full rebuild start:
 CANTON_LOCALNET_FORCE_FULL_START=true npm run localnet:start
 ```
 
+### OCP DAR file (integration deploy & quickstart)
+
+The Open Cap Table **DAR path** is resolved from the pinned **`@fairmint/open-captable-protocol-daml-js`** package only.
+
+- Call **`getOpenCapTableDarPath()`** from **`@fairmint/open-captable-protocol-daml-js/openCapTableDarPath`**. That subpath is the single source of truth (no hardcoded `OpenCapTable-v*` folders in this repo).
+- **Integration tests** use it in `test/integration/setup/contractDeployment.ts`. The **quickstart** script `scripts/quickstart/deployContracts.ts` uses the same helper for manual deploys.
+- Keep **`@fairmint/open-captable-protocol-daml-js`** at or above the **`peerDependencies`** floor in `package.json` (currently **≥ 0.2.154**). If resolution fails, install or upgrade the npm package or build the DAR from **`open-captable-protocol-daml`** as the error message describes.
+
 **Pre-push checklist:**
 
 1. `npm run fix` — Format and lint
@@ -382,7 +390,8 @@ When upgrading `@fairmint/open-captable-protocol-daml-js`:
 1. Check release notes for breaking changes in field types
 2. Run `npm run test:integration` (not just unit tests)
 3. Verify OCF-to-DAML converters encode union types correctly
-4. **0.2.147+** — the package no longer applies a postinstall patch; `npm ci` / `npm install` is sufficient
+4. **DAR path:** LocalNet deploy and integration setup use `openCapTableDarPath` / `getOpenCapTableDarPath()` from the package. You do not update versioned paths under `node_modules` in this repo.
+5. **0.2.147+** — the package no longer applies a postinstall patch; `npm ci` / `npm install` is sufficient
 
 ## NPM Publishing
 
