@@ -7,7 +7,7 @@
 ## Clone this wiki locally (AI agents: run first)
 
 ```bash
-if [ -d wiki/.git ]; then git -C wiki pull; else git clone https://github.com/Fairmint/ocp-canton-sdk.wiki.git wiki; fi
+if [ -d wiki/.git ]; then git -C wiki pull; else git clone https://github.com/fairmint/ocp-canton-sdk.wiki.git wiki; fi
 ```
 
 ---
@@ -246,7 +246,7 @@ const amount = typeof data.amount === 'number' ? data.amount.toString() : data.a
 9. **Pinned dependencies** — ALWAYS use exact versions without `^` or `~`
    - ✅ Correct: `"jsonwebtoken": "9.0.3"`
    - ❌ Wrong: `"jsonwebtoken": "^9.0.3"` or `"~9.0.3"`
-   - peerDependencies should use ranges (e.g. `">=0.2.154 <0.3.0"`, match `package.json`)
+   - peerDependencies should use ranges (e.g. `">=0.2.158 <0.3.0"`, match `package.json`)
 10. **DRY code** — Extract duplicated logic into reusable helpers
 
 ## Testing Strategy
@@ -371,11 +371,12 @@ CANTON_LOCALNET_FORCE_FULL_START=true npm run localnet:start
 
 ### OCP DAR file (integration deploy & quickstart)
 
-The Open Cap Table **DAR path** is resolved from the pinned **`@fairmint/open-captable-protocol-daml-js`** package only.
+The Open Cap Table **DAR path** is resolved from the pinned **`@fairmint/open-captable-protocol-daml-js`** package only (no hardcoded `OpenCapTable-v*` folders in this repo).
 
-- Call **`getOpenCapTableDarPath()`** from **`@fairmint/open-captable-protocol-daml-js/openCapTableDarPath`**. That subpath is the single source of truth (no hardcoded `OpenCapTable-v*` folders in this repo).
-- **Integration tests** use it in `test/integration/setup/contractDeployment.ts`. The **quickstart** script `scripts/quickstart/deployContracts.ts` uses the same helper for manual deploys.
-- Keep **`@fairmint/open-captable-protocol-daml-js`** at or above the **`peerDependencies`** floor in `package.json` (currently **≥ 0.2.154**). If resolution fails, install or upgrade the npm package or build the DAR from **`open-captable-protocol-daml`** as the error message describes.
+- Import **`resolveOpenCapTableDarPath`** from **`@fairmint/open-captable-protocol-daml-js/openCapTableDarPath`**. This module is the single source of truth; it resolves the packaged DAR or a build from a sibling **`open-captable-protocol-daml`** checkout / env as the package defines.
+- This repo wraps it in **`resolveOpenCapTableDarForOcpSdkRepo()`** (`scripts/lib/resolveOpenCapTableDarForOcpSdkRepo.ts`), used by **`test/integration/setup/contractDeployment.ts`** and **`scripts/quickstart/deployContracts.ts`**.
+- **CI** runs **`scripts/ci/assert-min-open-captable-daml-js.mjs`** so the pinned dev dependency and **`peerDependencies`** floor stay aligned with the DAR resolver API (bump the script when that API changes).
+- Keep **`@fairmint/open-captable-protocol-daml-js`** at or above the **`peerDependencies`** floor in `package.json` (currently **≥ 0.2.158**). If resolution fails, install or upgrade the npm package or build the DAR from **`open-captable-protocol-daml`** as the error message describes.
 
 **Pre-push checklist:**
 
@@ -390,7 +391,7 @@ When upgrading `@fairmint/open-captable-protocol-daml-js`:
 1. Check release notes for breaking changes in field types
 2. Run `npm run test:integration` (not just unit tests)
 3. Verify OCF-to-DAML converters encode union types correctly
-4. **DAR path:** LocalNet deploy and integration setup use `openCapTableDarPath` / `getOpenCapTableDarPath()` from the package. You do not update versioned paths under `node_modules` in this repo.
+4. **DAR path:** LocalNet deploy and integration setup use `openCapTableDarPath` / `resolveOpenCapTableDarPath()` from the package (via `resolveOpenCapTableDarForOcpSdkRepo` here). You do not update versioned paths under `node_modules` in this repo.
 5. **0.2.147+** — the package no longer applies a postinstall patch; `npm ci` / `npm install` is sufficient
 
 ## NPM Publishing
