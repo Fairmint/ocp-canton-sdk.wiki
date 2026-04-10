@@ -246,7 +246,7 @@ const amount = typeof data.amount === 'number' ? data.amount.toString() : data.a
 9. **Pinned dependencies** — ALWAYS use exact versions without `^` or `~`
    - ✅ Correct: `"jsonwebtoken": "9.0.3"`
    - ❌ Wrong: `"jsonwebtoken": "^9.0.3"` or `"~9.0.3"`
-   - peerDependencies should use ranges (e.g. `">=0.2.159 <0.3.0"`, match `package.json`)
+   - peerDependencies should use ranges (e.g. `">=0.2.160 <0.3.0"`, match `package.json`)
 10. **DRY code** — Extract duplicated logic into reusable helpers
 
 ## Testing Strategy
@@ -377,7 +377,7 @@ The Open Cap Table **DAR path** is resolved from the pinned **`@fairmint/open-ca
 - This repo wraps it in **`resolveOpenCapTableDarForOcpSdkRepo()`** (`scripts/lib/resolveOpenCapTableDarForOcpSdkRepo.ts`), used by **`test/integration/setup/contractDeployment.ts`** and **`scripts/quickstart/deployContracts.ts`**.
 - **CI** runs **`scripts/ci/assert-min-open-captable-daml-js.mjs`** so the pinned dev dependency and **`peerDependencies`** floor stay aligned with the DAR resolver API (bump the script when that API changes).
 - The package **root** export is browser-safe (no `fs`); DAR path resolution lives on the **`openCapTableDarPath`** subpath (`resolveOpenCapTableDarPath`).
-- Keep **`@fairmint/open-captable-protocol-daml-js`** at or above the **`peerDependencies`** floor in `package.json` (currently **≥ 0.2.159**). If resolution fails, install or upgrade the npm package or build the DAR from **`open-captable-protocol-daml`** as the error message describes.
+- Keep **`@fairmint/open-captable-protocol-daml-js`** at or above the **`peerDependencies`** floor in `package.json` (currently **≥ 0.2.160**). If resolution fails, install or upgrade the npm package or build the DAR from **`open-captable-protocol-daml`** as the error message describes.
 
 **Pre-push checklist:**
 
