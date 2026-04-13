@@ -147,10 +147,12 @@ const { data: issuer } = await ocp.OpenCapTable.issuer.get({ contractId: '...' }
 console.log(issuer.object_type); // 'ISSUER' - discriminated union
 console.log(issuer.legal_name);
 
-// Batch cap table updates (UpdateCapTable)
+// Batch cap table updates (UpdateCapTable) — params match CapTableUpdateParams
 const batch = ocp.OpenCapTable.capTable.update({
   capTableContractId: '...',
   actAs: ['issuerParty'],
+  // readAs: ['observerParty'], // optional
+  // capTableContractDetails: { templateId: '...' }, // optional; use ledger template id when not the package default
 });
 batch.create('stakeholder', stakeholderData);
 await batch.execute();
@@ -321,9 +323,11 @@ createIntegrationTestSuite('Issuer operations', (getContext) => {
 
 ### OCF Schema Validation
 
+Initialize the OCF schema submodule (schemas live under `libs/Open-Cap-Format-OCF/schema/`):
+
 ```bash
-git submodule update --init --recursive  # Get schemas
-npm test                                  # Validates fixtures
+git submodule update --init --recursive libs/Open-Cap-Format-OCF
+npm test
 ```
 
 ```typescript
@@ -434,7 +438,7 @@ npm publish
 **Triage checklist:**
 
 1. **Identify the failing row** from the batch log (entity type + OCF ID).
-2. **Validate the source data against the OCF JSON schema** in `Open-Cap-Format-OCF/schema/`. If the data is schema-valid, this is a **converter bug**, not a data issue.
+2. **Validate the source data against the OCF JSON schema** in `libs/Open-Cap-Format-OCF/schema/`. If the data is schema-valid, this is a **converter bug**, not a data issue.
 3. **Check the converter** in `src/functions/OpenCapTable/<entity>/` for direct passthrough of optional fields (e.g., `fieldName: d.fieldName` without `?? null` or `?? []`).
 4. **Check for deprecated OCF fields** — the schema may allow alternative field names via `oneOf`.
 
@@ -490,19 +494,7 @@ For `stockClassConversionRatioAdjustmentDataToDaml`:
 
 ## Architecture Decision Records (ADRs)
 
-See [[ADRs|ADR Index]] for the full index.
-
-| ADR | Status | Date | Summary |
-| --- | ------ | ---- | ------- |
-| [[ADR-001-Batch-Cap-Table-Updates\|ADR-001]] | Accepted | 2026-01-12 | Primary cap-table writes: batch `UpdateCapTable` via fluent builder |
-
-**When creating a new ADR:**
-
-1. Create the ADR file in the wiki: `ADR-NNN-Short-Title`
-2. **ALWAYS update [[ADRs]]** to add the new ADR to the index table
-3. Link the ADR from any related task files
-
-**ADR Status Values:** Proposed → Accepted → (Superseded/Rejected)
+See [[ADRs]] for the ADR index and lifecycle. When adding an ADR, create `ADR-NNN-Short-Title`, update [[ADRs]], and link it from related notes.
 
 ## Related Repos
 
@@ -514,7 +506,7 @@ See [[ADRs|ADR Index]] for the full index.
 | `canton-node-sdk`             | Low-level Canton client                      | `AGENTS.md`, [sdk.canton.fairmint.com](https://sdk.canton.fairmint.com/)  |
 | `ocp-equity-certificate`      | Soulbound equity certificate smart contracts | `AGENTS.md`                                                               |
 | `open-captable-protocol-daml` | DAML contracts (OCF impl)                    | `AGENTS.md`                                                               |
-| `open-cap-format-ocf`         | OCF JSON schemas (submodule)                 | [GitHub](https://github.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF) |
+| `Open-Cap-Format-OCF` (`libs/Open-Cap-Format-OCF`) | OCF JSON schemas (git submodule)      | [GitHub](https://github.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF) |
 
 ## Docs
 
@@ -523,3 +515,5 @@ See [[ADRs|ADR Index]] for the full index.
 - Code style: [[Contributing]]
 - ADRs: [[ADRs]]
 - Docs site setup: [[Docs-Site]]
+
+_Last reviewed: April 2026_

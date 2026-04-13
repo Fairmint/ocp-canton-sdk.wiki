@@ -2,8 +2,10 @@
 
 **Status**: Accepted  
 **Date**: 2026-01-12  
-**Authors**: Cursor Agent  
+**Authors**: OCP SDK maintainers  
 **Reviewers**: @HardlyDifficult
+
+This ADR is **accepted** and **implemented** in the shipped SDK: `OcpClient.OpenCapTable.capTable.update()` returns `CapTableBatch` with `create` / `edit` / `delete` / `execute` (and `build()` for manual submission).
 
 ## Context
 
@@ -18,25 +20,13 @@ Batch **`UpdateCapTable`** is the primary write path: `OcpClient.OpenCapTable.ca
 
 ### DAML Contract Reality
 
-The CapTable contract (package line from the pinned `@fairmint/open-captable-protocol-daml-js` release) exposes a unified `UpdateCapTable` choice:
+The CapTable contract (package line from the pinned `@fairmint/open-captable-protocol-daml-js` release) exposes a unified `UpdateCapTable` choice. At the TypeScript boundary the SDK uses DAML-generated unions (`Fairmint.OpenCapTable.CapTable`):
 
-```typescript
-interface UpdateCapTable {
-  creates: OcfCreateData[]; // Tagged union of all 48 entity types
-  edits: OcfEditData[]; // Tagged union of all 48 entity types
-  deletes: OcfObjectId[]; // Tagged union of all entity IDs
-}
-```
+- `creates: OcfCreateData[]`
+- `edits: OcfEditData[]`
+- `deletes: OcfDeleteData[]` (tagged delete payloads, not bare strings)
 
-Where `OcfCreateData` is a discriminated union:
-
-```typescript
-type OcfCreateData =
-  | { tag: 'OcfCreateStakeholder'; value: StakeholderOcfData }
-  | { tag: 'OcfCreateStockClass'; value: StockClassOcfData }
-  | { tag: 'OcfCreateValuation'; value: ValuationOcfData };
-// ... 45 more variants
-```
+`CapTableBatch` fills these arrays using `ENTITY_TAG_MAP` and `convertToDaml()` so callers pass native OCF shapes and entity type keys (e.g. `'stakeholder'`, `'document'`).
 
 ### Problems motivating this change (pre-batch SDK)
 
@@ -53,11 +43,13 @@ type OcfCreateData =
 ### Fluent Batch Builder API
 
 ```typescript
-// Primary API (on OcpClient)
+// Primary API (on OcpClient) — params: capTableContractId, actAs, optional readAs, optional capTableContractDetails
 const result = await ocp.OpenCapTable.capTable
   .update({
     capTableContractId,
-    featuredAppRightContractDetails,
+    actAs: [issuerParty],
+    readAs: optionalReadAsParties,
+    capTableContractDetails: { templateId: ledgerCapTableTemplateId },
   })
   .create('stakeholder', stakeholderData)
   .create('stockClass', stockClassData)
@@ -66,52 +58,21 @@ const result = await ocp.OpenCapTable.capTable
   .delete('document', documentId)
   .execute();
 
-// Returns created contract IDs mapped by entity type and OCF ID
-result.stakeholders['sh-123']; // ContractId
-result.stockClasses['sc-456']; // ContractId
+// result extends UpdateCapTableResult with updateId; e.g. createdCids, editedCids, updatedCapTableCid (field names per DAML release)
 ```
 
-### Implementation
+**Delete API:** `delete(type, id)` — entity type plus OCF object id. Issuer cannot be created or deleted via batch (`create('issuer', …)` and `delete('issuer', …)` throw).
 
-```typescript
-// src/functions/OpenCapTable/capTable/CapTableBatch.ts
-export class CapTableBatch {
-  private creates: OcfCreateData[] = [];
-  private edits: OcfEditData[] = [];
-  private deletes: OcfObjectId[] = [];
+### Implementation (shipped)
 
-  create<T extends OcfEntityType>(type: T, data: OcfDataTypeFor<T>): this {
-    const damlData = convertToDaml(type, data);
-    this.creates.push({ tag: `OcfCreate${pascalCase(type)}`, value: damlData });
-    return this;
-  }
-
-  edit<T extends OcfEntityType>(type: T, data: OcfDataTypeFor<T>): this {
-    const damlData = convertToDaml(type, data);
-    this.edits.push({ tag: `OcfEdit${pascalCase(type)}`, value: damlData });
-    return this;
-  }
-
-  delete<T extends OcfEntityType>(type: T, id: string): this {
-    this.deletes.push({ tag: `Ocf${pascalCase(type)}Id`, value: id });
-    return this;
-  }
-
-  build(): UpdateCapTableCommand {
-    /* ... */
-  }
-  async execute(): Promise<UpdateCapTableResult> {
-    /* ... */
-  }
-}
-```
+`CapTableBatch` (`src/functions/OpenCapTable/capTable/CapTableBatch.ts`) holds arrays of `OcfCreateData`, `OcfEditData`, and `OcfDeleteData`. For each `create`/`edit`, it runs `convertToDaml(type, data)` and pushes `{ tag, value }` using the tags from `ENTITY_TAG_MAP`. For `delete`, it pushes the delete tag and id. `build()` constructs the `ExerciseCommand` for `UpdateCapTable`; `execute()` submits via the injected ledger client and merges `updateId` from the transaction tree into `CapTableBatchExecuteResult`.
 
 ### Benefits
 
 1. **Atomic transactions**: Multiple operations in one ledger command
 2. **Type-safe**: TypeScript discriminated unions provide compile-time checks
 3. **Extensible**: Adding new entity types requires only adding to the union
-4. **DRY**: Single `convertToDaml()` dispatch instead of separate logic spread across per-entity converter modules
+4. **Single dispatch**: One `convertToDaml()` entry point routing to per-entity modules (not a monolithic converter file)
 5. **Matches DAML**: Direct mapping to the `UpdateCapTable` choice
 
 ### Data Conversion Strategy
@@ -142,7 +103,7 @@ unchanged as they query individual contracts.
 ### Positive
 
 - Atomic multi-entity transactions
-- 75% reduction in boilerplate code
+- Less boilerplate than maintaining many parallel per-choice write paths
 - Single write path aligned with DAML `UpdateCapTable` unions; the batch path dispatches **all `OcfEntityType`** via `convertToDaml` in-repo—Phase 2 remains for ongoing DAML/OCF and union evolution
 - Better alignment with DAML contract design
 - Easier to add new entity types in the future
