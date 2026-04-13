@@ -81,8 +81,7 @@ const result = await ocp.OpenCapTable.capTable
 
 ### Read Operations
 
-The batch approach applies to writes (create/edit/delete). Read operations (`get*AsOcf`) remain
-unchanged as they query individual contracts.
+The batch approach applies to writes (create/edit/delete). Reads still query individual contracts, but **`get*AsOcf`** and related helpers forward optional **`readAs`** into **`getEventsByContractId`** via **`readSingleContract`**. Cap-table state building applies issuer **`readAs`** when resolving the issuer contract from the CapTable payload. Pass **`readAs`** when the authenticated Ledger API party differs from the party that can see the contract (same pattern as batch **`readAs`**).
 
 ## File Structure
 

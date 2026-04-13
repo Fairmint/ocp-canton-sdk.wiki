@@ -162,6 +162,8 @@ const state = await ocp.OpenCapTable.capTable.getState(issuerPartyId);
 const classification = await ocp.OpenCapTable.capTable.classify(issuerPartyId); // 'current' | 'none'
 ```
 
+**Read scope (`readAs`):** Single-contract reads use `getEventsByContractId` and accept optional **`readAs`** on params (e.g. `get*AsOcf`, `extractCantonOcfManifest`). **`getCapTableState`** applies **`readAs: [issuerPartyId]`** when loading the issuer contract’s create event so issuer-scoped visibility works even when the Ledger API user is not the issuer party. Pass **`readAs`** into manifest extraction (and other readers) when your client acts for a different visibility party—same idea as optional **`readAs`** on **`capTable.update`**.
+
 ### Internal function pattern
 
 ```typescript
@@ -476,7 +478,7 @@ For `stockClassConversionRatioAdjustmentDataToDaml`:
 
 **Root cause:** The CapTable stores the issuer as a single `contractId` in `payload.issuer`. If that contract is archived or missing, issuer rows are omitted from `entities` / `contractIds`, but `issuerContractId` on the state object still reflects the payload reference.
 
-**Fix:** Extractors should use `cantonState.contractIds.get('issuer')` (populated only when the issuer contract resolves) instead of re-reading raw payload IDs.
+**Fix:** Extractors should use `cantonState.contractIds.get('issuer')` (populated only when the issuer contract resolves) instead of re-reading raw payload IDs. Resolution uses contract-events reads with **`readAs`** scoped to the issuer party where applicable; if you still see visibility errors, confirm your **`readAs`** on **`extractCantonOcfManifest`** / **`get*AsOcf`** matches the parties that can see those contracts.
 
 ### Cap table template line and state reads
 
