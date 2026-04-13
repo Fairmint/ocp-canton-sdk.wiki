@@ -160,7 +160,7 @@ unchanged as they query individual contracts.
 
 ## Post-acceptance: CapTable discovery (package line)
 
-State reads and archive context use the CapTable template ID from the pinned DAML JS package so the SDK tracks **one supported package line**. Multiple active CapTables on that template for the same issuer are rejected. Archive uses the live contract’s `templateId` and `context.system_operator` so archiving stays consistent across template versions.
+State reads use the symbolic CapTable template id from the pinned DAML JS package for queries; returned rows are validated with **`createdEvent.packageName`** plus the **module/entity path** after the package reference in `templateId` (not full-string equality), so hash-form `templateId` from the participant is accepted when it matches the pinned line. Multiple active CapTables on that line for the same issuer are rejected. Archive uses the live contract’s `templateId` and `context.system_operator` so archiving stays consistent across template versions.
 
 ## Open Questions
 

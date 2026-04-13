@@ -155,7 +155,7 @@ const batch = ocp.OpenCapTable.capTable.update({
 batch.create('stakeholder', stakeholderData);
 await batch.execute();
 
-// Cap table snapshot (replication): null if none; errors if >1 active CapTable on the supported template
+// Cap table snapshot (replication): null if none; errors if >1 active CapTable on the supported package line
 const state = await ocp.OpenCapTable.capTable.getState(issuerPartyId);
 const classification = await ocp.OpenCapTable.capTable.classify(issuerPartyId); // 'current' | 'none'
 ```
@@ -476,10 +476,10 @@ For `stockClassConversionRatioAdjustmentDataToDaml`:
 
 ### Cap table template line and state reads
 
-`getCapTableState` / `classifyIssuerCapTables` query active contracts using the CapTable template ID from the pinned `@fairmint/open-captable-protocol-daml-js` package (`OCP_TEMPLATES.capTable`). Older package lines on the ledger are ignored for “current” classification. **More than one** active CapTable on that template for the same issuer party is treated as a schema error.
+`getCapTableState` / `classifyIssuerCapTables` query active contracts with the symbolic package-name template id from the pinned `@fairmint/open-captable-protocol-daml-js` package (`OCP_TEMPLATES.capTable`). Older OpenCapTable package lines on the ledger are ignored for “current” classification. **More than one** active CapTable on that package line for the same issuer party is treated as a schema error.
 
-- Before loading events, `getCapTableState` **validates** each ledger row for the pinned CapTable query: `createdEvent.templateId` must equal `OCP_TEMPLATES.capTable`. A mismatch throws `OcpContractError` with `OcpErrorCodes.SCHEMA_MISMATCH` (message along the lines of “CapTable contract templateId did not match requested template scope”).
-- **`null` state / `none` classification** mean no contract on **that pinned template** — not “the issuer has no CapTable-shaped contract anywhere.” Other package lines are out of scope for this status.
+- The ledger may echo `createdEvent.templateId` as `#PackageName:Module:Entity` or as `hash:Module:Entity`. The SDK **validates** each row using **`createdEvent.packageName`** (must match the pinned package) and the **module + entity** suffix of `templateId` (everything after the first `:`), aligned with `OCP_TEMPLATES.capTable`. Missing/empty `packageName` or a mismatched line/path throws `OcpContractError` with `OcpErrorCodes.SCHEMA_MISMATCH`. On success, the raw ledger `templateId` is returned unchanged for downstream use.
+- **`null` state / `none` classification** mean no contract on **that pinned package line** — not “the issuer has no CapTable-shaped contract anywhere.” Other package lines are out of scope for this status.
 
 ### Multi-repo SDK sharing (`archiveFullCapTable`, `getSystemOperatorPartyId`)
 
