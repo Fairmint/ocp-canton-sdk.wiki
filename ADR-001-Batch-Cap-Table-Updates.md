@@ -54,6 +54,7 @@ const result = await ocp.OpenCapTable.capTable
   .create('stakeholder', stakeholderData)
   .create('stockClass', stockClassData)
   .create('stockIssuance', issuanceData)
+  .create('warrantIssuance', warrantIssuanceData)
   .edit('stakeholder', updatedStakeholderData)
   .delete('document', documentId)
   .execute();

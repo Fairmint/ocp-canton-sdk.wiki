@@ -156,7 +156,16 @@ const batch = ocp.OpenCapTable.capTable.update({
 });
 batch.create('stakeholder', stakeholderData);
 await batch.execute();
+```
 
+### Warrant issuance (batch + readback)
+
+- **Batch key:** `warrantIssuance` on `capTable.update().create('warrantIssuance', …)` (same pattern as other cap-table creates).
+- **Read shape:** `getWarrantIssuanceAsOcf` in `src/functions/OpenCapTable/warrantIssuance/getWarrantIssuanceAsOcf.ts` returns OCF with `object_type: 'TX_WARRANT_ISSUANCE'`.
+- **Optional dates:** When present on the contract, `board_approval_date` and `stockholder_approval_date` are included in DAML→OCF conversion (`damlWarrantIssuanceDataToNative`) so Canton readback matches stored OCF and replication parity checks stay clean.
+- **Schema:** [WarrantIssuance.schema.json](https://raw.githubusercontent.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF/main/schema/objects/transactions/issuance/WarrantIssuance.schema.json) (OCF).
+
+```typescript
 // Cap table snapshot (replication): null if none; errors if >1 active CapTable on the supported package line
 const state = await ocp.OpenCapTable.capTable.getState(issuerPartyId);
 const classification = await ocp.OpenCapTable.capTable.classify(issuerPartyId); // 'current' | 'none'
