@@ -2,7 +2,7 @@
 
 Public documentation for this package is published from the **Fairmint web** monorepo:
 
-- **Site:** [ocp.canton.fairmint.com](https://ocp.canton.fairmint.com/)
+- **Site:** [ocp-canton-sdk.fairmint.com](https://ocp-canton-sdk.fairmint.com/)
 - **Source:** [github.com/fairmint/web](https://github.com/fairmint/web) — Astro app under `apps/ocp-canton-sdk`
 
 ## Local exploration
@@ -16,4 +16,4 @@ The npm publish workflow in this repository **does not** generate or deploy docu
 
 ## Historical note
 
-The public docs app is served at **`ocp.canton.fairmint.com`** (Cloudflare Pages custom domain on this site’s project). Older TypeDoc-on-GitHub-Pages builds used the same hostname historically; that pipeline was removed in favor of the unified [fairmint/web](https://github.com/fairmint/web) Astro app.
+Older releases published TypeDoc HTML to GitHub Pages at `ocp.canton.fairmint.com`; that pipeline was removed in favor of the unified web docs app.
