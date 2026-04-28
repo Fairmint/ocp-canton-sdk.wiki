@@ -2,7 +2,7 @@
 
 > High-level TypeScript SDK for Open Cap Table Protocol contracts on Canton Network.
 
-**End-user / API docs:** [ocp.canton.fairmint.com](https://ocp.canton.fairmint.com/)
+**End-user / docs site:** [ocp-canton-sdk.fairmint.com](https://ocp-canton-sdk.fairmint.com/) (source: [fairmint/web](https://github.com/fairmint/web))
 
 ## Clone this wiki locally (AI agents: run first)
 
@@ -18,7 +18,6 @@ if [ -d wiki/.git ]; then git -C wiki pull; else git clone https://github.com/fa
 npm run fix                                     # ESLint + Prettier auto-fix (REQUIRED before push)
 npm run lint && npx tsc --noEmit && npm test   # Full validation
 npm run test:integration                        # LocalNet integration tests
-npm run docs                                    # Generate TypeDoc
 ```
 
 ## Architecture
@@ -420,9 +419,10 @@ Releases run from **`.github/workflows/publish.yml`** on pushes to `main` or **`
 2. **Publish workflow:** installs deps, initializes the OCF submodule, **`npm run build`**, **`npm run prepare-release`** (patch bump + changelog unless you already set minor/major in `package.json`), then **`npm publish`**.
 3. **npm Trusted Publishing (OIDC):** the job sets **`id-token: write`**, uses Node **22.14**, and upgrades to **npm 11.10.0** (per workflow comments). It does **not** set **`NODE_AUTH_TOKEN`**. With [Trusted Publisher](https://docs.npmjs.com/trusted-publishers) configured for this repo on npmjs.org, **no long-lived `NPM_TOKEN` secret** is needed for that workflow.
 4. **Tag:** creates and pushes **`v<version>`** from `package.json`.
-5. **Docs:** **`npm run docs`**, then deploys **`docs/`** to GitHub Pages.
 
-PR validation (lint, tests, doc generation check) lives in **`ci.yml`** and related workflows — not in `publish.yml`.
+Public documentation is published from the **[fairmint/web](https://github.com/fairmint/web)** monorepo (`apps/ocp-canton-sdk`); this repository's npm publish workflow no longer runs TypeDoc or deploys GitHub Pages.
+
+PR validation (lint, tests) lives in **`ci.yml`** and related workflows — not in `publish.yml`.
 
 ### Version Bumping
 
@@ -514,17 +514,17 @@ See [[ADRs]] for the ADR index and lifecycle. When adding an ADR, create `ADR-NN
 | `canton`                      | Trading infrastructure, ADRs                 | `AGENTS.md`                                                               |
 | `canton-explorer`             | Next.js explorer UI                          | `AGENTS.md`, [cantonops.fairmint.com](https://cantonops.fairmint.com/)    |
 | `canton-fairmint-sdk`         | Shared TypeScript utilities                  | `AGENTS.md`                                                               |
-| `canton-node-sdk`             | Low-level Canton client                      | `AGENTS.md`, [sdk.canton.fairmint.com](https://sdk.canton.fairmint.com/)  |
+| `canton-node-sdk`             | Low-level Canton client                      | `AGENTS.md`, [canton-node-sdk.fairmint.com](https://canton-node-sdk.fairmint.com/)  |
 | `ocp-equity-certificate`      | Soulbound equity certificate smart contracts | `AGENTS.md`                                                               |
 | `open-captable-protocol-daml` | DAML contracts (OCF impl)                    | `AGENTS.md`                                                               |
 | `Open-Cap-Format-OCF` (`libs/Open-Cap-Format-OCF`) | OCF JSON schemas (git submodule)      | [GitHub](https://github.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF) |
 
 ## Docs
 
-- End-user docs: [ocp.canton.fairmint.com](https://ocp.canton.fairmint.com/)
-- TypeDoc: `npm run docs` → `docs/`
+- End-user docs: [ocp-canton-sdk.fairmint.com](https://ocp-canton-sdk.fairmint.com/)
 - Code style: [[Contributing]]
 - ADRs: [[ADRs]]
+- Docs site source: [fairmint/web](https://github.com/fairmint/web) (`apps/ocp-canton-sdk`)
 - Docs site setup: [[Docs-Site]]
 
 _Last reviewed: April 2026_
