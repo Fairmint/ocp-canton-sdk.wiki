@@ -5,7 +5,7 @@
 The repository **README** is contributor-focused (implementation guidance for maintainers and AI
 assistants). Use this wiki for consumer-facing links, architecture, and workflows.
 
-**End-user / docs site:** [ocp-canton-sdk.fairmint.com](https://ocp-canton-sdk.fairmint.com/) (source: [fairmint/web](https://github.com/fairmint/web))
+**End-user / docs site:** [ocp.canton.fairmint.com](https://ocp.canton.fairmint.com/) (source: [fairmint/web](https://github.com/fairmint/web))
 
 ## Clone this wiki locally (AI agents: run first)
 
@@ -517,14 +517,14 @@ See [[ADRs]] for the ADR index and lifecycle. When adding an ADR, create `ADR-NN
 | `canton`                      | Trading infrastructure, ADRs                 | `AGENTS.md`                                                               |
 | `canton-explorer`             | Next.js explorer UI                          | `AGENTS.md`, [cantonops.fairmint.com](https://cantonops.fairmint.com/)    |
 | `canton-fairmint-sdk`         | Shared TypeScript utilities                  | `AGENTS.md`                                                               |
-| `canton-node-sdk`             | Low-level Canton client                      | `AGENTS.md`, [canton-node-sdk.fairmint.com](https://canton-node-sdk.fairmint.com/)  |
+| `canton-node-sdk`             | Low-level Canton client                      | `AGENTS.md`, [sdk.canton.fairmint.com](https://sdk.canton.fairmint.com/)  |
 | `ocp-equity-certificate`      | Soulbound equity certificate smart contracts | `AGENTS.md`                                                               |
 | `open-captable-protocol-daml` | DAML contracts (OCF impl)                    | `AGENTS.md`                                                               |
 | `Open-Cap-Format-OCF` (`libs/Open-Cap-Format-OCF`) | OCF JSON schemas (git submodule)      | [GitHub](https://github.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF) |
 
 ## Docs
 
-- End-user docs: [ocp-canton-sdk.fairmint.com](https://ocp-canton-sdk.fairmint.com/)
+- End-user docs: [ocp.canton.fairmint.com](https://ocp.canton.fairmint.com/)
 - Code style: [[Contributing]]
 - ADRs: [[ADRs]]
 - Docs site source: [fairmint/web](https://github.com/fairmint/web) (`apps/ocp-canton-sdk`)
