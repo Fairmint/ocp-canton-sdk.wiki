@@ -2,9 +2,6 @@
 
 > High-level TypeScript SDK for Open Cap Table Protocol contracts on Canton Network.
 
-The repository **README** is contributor-focused (implementation guidance for maintainers and AI
-assistants). Use this wiki for consumer-facing links, architecture, and workflows.
-
 **End-user / docs site:** [ocp-canton-sdk.fairmint.com](https://ocp-canton-sdk.fairmint.com/) (source: [fairmint/web](https://github.com/fairmint/web))
 
 ## Clone this wiki locally (AI agents: run first)
@@ -59,7 +56,7 @@ src/
 ├── utils/
 │   ├── typeConversions.ts  # DAML ↔ OCF conversions
 │   └── TransactionBatch.ts # Multi-command helper
-└── OcpClient.ts            # Facade wiring to LedgerJsonApiClient
+└── OcpClient.ts            # Facade; consumes injected ledger (and optional validator) clients
 
 test/
 ├── createOcf/              # Unit tests (mock-based)
@@ -133,22 +130,47 @@ Each operation exports: `Params`, `Result`, function, and optionally `buildXComm
 
 ### OcpClient API (consumer-facing)
 
-The `OcpClient` is the primary API surface. Methods are organized by entity type:
+The `OcpClient` is the primary API surface. Construct it with **`LedgerJsonApiClient`** (required) and **`ValidatorApiClient`** (optional), typically from `new Canton({ ... })` in `@fairmint/canton-node-sdk`. The SDK does not build hidden clients; the same instances you pass in are exposed as `ocp.ledger` and `ocp.validator`.
+
+Methods are grouped under namespaces such as `OpenCapTable` (reads, cap-table batch updates) and extensions for payments.
 
 ```typescript
+import { Canton } from '@fairmint/canton-node-sdk';
+import { OcpClient } from '@open-captable-protocol/canton';
+
+const canton = new Canton({ network: 'localnet' });
+const ocp = new OcpClient({ ledger: canton.ledger, validator: canton.validator });
+
 // All get() methods return ContractResult<T> with { data, contractId }
 const { data: issuer } = await ocp.OpenCapTable.issuer.get({ contractId: '...' });
 console.log(issuer.object_type); // 'ISSUER' - discriminated union
 console.log(issuer.legal_name);
 
-// Batch operations
+// Batch cap table updates (UpdateCapTable) — params match CapTableUpdateParams
 const batch = ocp.OpenCapTable.capTable.update({
   capTableContractId: '...',
   actAs: ['issuerParty'],
+  // readAs: ['observerParty'], // optional
+  // capTableContractDetails: { templateId: '...' }, // optional; use ledger template id when not the package default
 });
 batch.create('stakeholder', stakeholderData);
 await batch.execute();
 ```
+
+### Warrant issuance (batch + readback)
+
+- **Batch key:** `warrantIssuance` on `capTable.update().create('warrantIssuance', …)` (same pattern as other cap-table creates).
+- **Read shape:** `getWarrantIssuanceAsOcf` in `src/functions/OpenCapTable/warrantIssuance/getWarrantIssuanceAsOcf.ts` returns OCF with `object_type: 'TX_WARRANT_ISSUANCE'`.
+- **Optional dates:** When present on the contract, `board_approval_date` and `stockholder_approval_date` are included in DAML→OCF conversion (`damlWarrantIssuanceDataToNative`) so Canton readback matches stored OCF and replication parity checks stay clean.
+- **Schema:** [WarrantIssuance.schema.json](https://raw.githubusercontent.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF/main/schema/objects/transactions/issuance/WarrantIssuance.schema.json) (OCF).
+
+```typescript
+// Cap table snapshot (replication): null if none; errors if >1 active CapTable on the supported package line
+const state = await ocp.OpenCapTable.capTable.getState(issuerPartyId);
+const classification = await ocp.OpenCapTable.capTable.classify(issuerPartyId); // 'current' | 'none'
+```
+
+**Read scope (`readAs`):** Single-contract reads use `getEventsByContractId` and accept optional **`readAs`** on params (e.g. `get*AsOcf`, `extractCantonOcfManifest`). **`getCapTableState`** applies **`readAs: [issuerPartyId]`** when loading the issuer contract’s create event so issuer-scoped visibility works even when the Ledger API user is not the issuer party. Pass **`readAs`** into manifest extraction (and other readers) when your client acts for a different visibility party—same idea as optional **`readAs`** on **`capTable.update`**.
 
 ### Internal function pattern
 
@@ -201,8 +223,7 @@ import {
 
 1. **Validate before converting** — Check for null/undefined before calling conversion functions
 2. **Use `.toString()` not `String()`** — When you've validated a value is not null/undefined
-3. **Let validation functions throw** — Functions like `normalizeNumericString()` throw on invalid
-   input
+3. **Let validation functions throw** — Functions like `normalizeNumericString()` throw on invalid input
 4. **Example pattern:**
 
 ```typescript
@@ -237,7 +258,7 @@ const amount = typeof data.amount === 'number' ? data.amount.toString() : data.a
 9. **Pinned dependencies** — ALWAYS use exact versions without `^` or `~`
    - ✅ Correct: `"jsonwebtoken": "9.0.3"`
    - ❌ Wrong: `"jsonwebtoken": "^9.0.3"` or `"~9.0.3"`
-   - peerDependencies should use ranges (e.g. `">=0.2.133 <0.3.0"`)
+   - peerDependencies should use ranges (e.g. `">=0.2.160 <0.3.0"`, match `package.json`)
 10. **DRY code** — Extract duplicated logic into reusable helpers
 
 ## Testing Strategy
@@ -312,9 +333,11 @@ createIntegrationTestSuite('Issuer operations', (getContext) => {
 
 ### OCF Schema Validation
 
+Initialize the OCF schema submodule (schemas live under `libs/Open-Cap-Format-OCF/schema/`):
+
 ```bash
-git submodule update --init --recursive  # Get schemas
-npm test                                  # Validates fixtures
+git submodule update --init --recursive libs/Open-Cap-Format-OCF
+npm test
 ```
 
 ```typescript
@@ -360,6 +383,16 @@ Force a full rebuild start:
 CANTON_LOCALNET_FORCE_FULL_START=true npm run localnet:start
 ```
 
+### OCP DAR file (integration deploy & quickstart)
+
+The Open Cap Table **DAR path** is resolved from the pinned **`@fairmint/open-captable-protocol-daml-js`** package only (no hardcoded `OpenCapTable-v*` folders in this repo).
+
+- Import **`resolveOpenCapTableDarPath`** from **`@fairmint/open-captable-protocol-daml-js/openCapTableDarPath`**. This module is the single source of truth; it resolves the packaged DAR or a build from a sibling **`open-captable-protocol-daml`** checkout / env as the package defines.
+- This repo wraps it in **`resolveOpenCapTableDarForOcpSdkRepo()`** (`scripts/lib/resolveOpenCapTableDarForOcpSdkRepo.ts`), used by **`test/integration/setup/contractDeployment.ts`** and **`scripts/quickstart/deployContracts.ts`**.
+- **CI** runs **`scripts/ci/assert-min-open-captable-daml-js.mjs`** so the pinned dev dependency and **`peerDependencies`** floor stay aligned with the DAR resolver API (bump the script when that API changes).
+- The package **root** export is browser-safe (no `fs`); DAR path resolution lives on the **`openCapTableDarPath`** subpath (`resolveOpenCapTableDarPath`).
+- Keep **`@fairmint/open-captable-protocol-daml-js`** at or above the **`peerDependencies`** floor in `package.json` (currently **≥ 0.2.160**). If resolution fails, install or upgrade the npm package or build the DAR from **`open-captable-protocol-daml`** as the error message describes.
+
 **Pre-push checklist:**
 
 1. `npm run fix` — Format and lint
@@ -373,60 +406,56 @@ When upgrading `@fairmint/open-captable-protocol-daml-js`:
 1. Check release notes for breaking changes in field types
 2. Run `npm run test:integration` (not just unit tests)
 3. Verify OCF-to-DAML converters encode union types correctly
+4. **DAR path:** LocalNet deploy and integration setup use `openCapTableDarPath` / `resolveOpenCapTableDarPath()` from the package (via `resolveOpenCapTableDarForOcpSdkRepo` here). You do not update versioned paths under `node_modules` in this repo.
+5. **0.2.147+** — the package no longer applies a postinstall patch; `npm ci` / `npm install` is sufficient
 
 ## NPM Publishing
 
-The package `@open-captable-protocol/canton` is automatically published to NPM when changes are
-merged to `main`.
+Releases run from **`.github/workflows/publish.yml`** on pushes to `main` or **`workflow_dispatch`**.
 
 ### How It Works
 
-1. **Create a PR** with your changes
-2. **Get it reviewed** and approved
-3. **Merge to main** — CI automatically:
-   - Builds the package and runs tests
-   - Runs integration smoke tests
-   - Increments the patch version in `package.json`
-   - Generates a changelog from commits since last release
-   - Publishes to NPM
-   - Creates and pushes a git tag (e.g., `v0.2.79`)
+1. **PR → merge to `main`** (with review as usual).
+2. **Publish workflow:** installs deps, initializes the OCF submodule, **`npm run build`**, **`npm run prepare-release`** (patch bump + changelog unless you already set minor/major in `package.json`), then **`npm publish`**.
+3. **npm Trusted Publishing (OIDC):** the job sets **`id-token: write`**, uses Node **22.14**, and upgrades to **npm 11.10.0** (per workflow comments). It does **not** set **`NODE_AUTH_TOKEN`**. With [Trusted Publisher](https://docs.npmjs.com/trusted-publishers) configured for this repo on npmjs.org, **no long-lived `NPM_TOKEN` secret** is needed for that workflow.
+4. **Tag:** creates and pushes **`v<version>`** from `package.json`.
+
+Public documentation is published from the **[fairmint/web](https://github.com/fairmint/web)** monorepo (`apps/ocp-canton-sdk`); this repository's npm publish workflow no longer runs TypeDoc or deploys GitHub Pages.
+
+PR validation (lint, tests) lives in **`ci.yml`** and related workflows — not in `publish.yml`.
 
 ### Version Bumping
 
-- **Patch bumps** (0.2.78 → 0.2.79): Automatic on every merge to main
-- **Minor/Major bumps**: Manually update `package.json` version before merging
+- **Patch:** `prepare-release` on each main merge (typical).
+- **Minor/Major:** set `version` in `package.json` before merging.
 
 ### Manual Release (Local)
 
+Local **`npm publish`** is separate from CI: use **`npm login`** or a token the way npm documents for your machine — not the OIDC path above.
+
 ```bash
-npm run prepare-release   # Bumps version, generates changelog
-npm publish               # Publishes to NPM (requires NPM_TOKEN)
+npm run prepare-release   # bumps version, changelog
+npm publish
 ```
 
 ## Troubleshooting
 
 ### `commands.0: Invalid input` (batch parameter validation failure)
 
-**Symptom:** `CapTableBatch.execute()` throws
-`Batch execution failed: Parameter validation failed: commands.0: Invalid input`.
+**Symptom:** `CapTableBatch.execute()` throws `Batch execution failed: Parameter validation failed: commands.0: Invalid input`.
 
-**Root cause:** A converter (`*DataToDaml`) emitted `undefined` for an optional field instead of
-`null`. The Canton JSON API uses strict Zod schema validation; `undefined` is not valid JSON.
+**Root cause:** A converter (`*DataToDaml`) emitted `undefined` for an optional field instead of `null`. The Canton JSON API uses strict Zod schema validation; `undefined` is not valid JSON.
 
 **Triage checklist:**
 
 1. **Identify the failing row** from the batch log (entity type + OCF ID).
-2. **Validate the source data against the OCF JSON schema** in `Open-Cap-Format-OCF/schema/`. If the
-   data is schema-valid, this is a **converter bug**, not a data issue.
-3. **Check the converter** in `src/functions/OpenCapTable/<entity>/` for direct passthrough of
-   optional fields (e.g., `fieldName: d.fieldName` without `?? null` or `?? []`).
+2. **Validate the source data against the OCF JSON schema** in `libs/Open-Cap-Format-OCF/schema/`. If the data is schema-valid, this is a **converter bug**, not a data issue.
+3. **Check the converter** in `src/functions/OpenCapTable/<entity>/` for direct passthrough of optional fields (e.g., `fieldName: d.fieldName` without `?? null` or `?? []`).
 4. **Check for deprecated OCF fields** — the schema may allow alternative field names via `oneOf`.
 
-**Safety net:** `CapTableBatch.build()` runs `assertJsonSafe()` which recursively detects
-`undefined` values and throws with the exact JSON-path.
+**Safety net:** `CapTableBatch.build()` runs `assertJsonSafe()` which recursively detects `undefined` values and throws with the exact JSON-path.
 
 **Converter rules:**
-
 - **Never** emit `undefined` in output objects — use `null` for DAML optional fields.
 - **Always** handle deprecated OCF field alternatives (check schema `oneOf`/`anyOf`).
 - **Always** normalize arrays with `?? []` and strings with `optionalString()`.
@@ -456,34 +485,27 @@ For `stockClassConversionRatioAdjustmentDataToDaml`:
 
 ### Stale issuer contract reference (`CONTRACT_EVENTS_NOT_FOUND` during extraction)
 
-**Root cause:** The CapTable contract stores the issuer as a single `contractId` in
-`payload.issuer`. `getCapTableState` handles a stale reference gracefully, but extractors must
-respect its validation rather than re-reading raw contract IDs.
+**Root cause:** The CapTable stores the issuer as a single `contractId` in `payload.issuer`. If that contract is archived or missing, issuer rows are omitted from `entities` / `contractIds`, but `issuerContractId` on the state object still reflects the payload reference.
 
-**Fix:** The extractor now only fetches the issuer from `cantonState.contractIds` (validated by
-`getCapTableState`).
+**Fix:** Extractors should use `cantonState.contractIds.get('issuer')` (populated only when the issuer contract resolves) instead of re-reading raw payload IDs. Resolution uses contract-events reads with **`readAs`** scoped to the issuer party where applicable; if you still see visibility errors, confirm your **`readAs`** on **`extractCantonOcfManifest`** / **`get*AsOcf`** matches the parties that can see those contracts.
 
-### Multi-repo SDK sharing (archiveFullCapTable)
+### Cap table template line and state reads
 
-- Accept `LedgerJsonApiClient` (not full `OcpClient`) to maximize reusability
-- Use optional parameters for values callers may already have
-- Consumers can't use new SDK exports until the SDK is published — plan multi-repo PRs accordingly
+`getCapTableState` / `classifyIssuerCapTables` query active contracts with the symbolic package-name template id from the pinned `@fairmint/open-captable-protocol-daml-js` package (`OCP_TEMPLATES.capTable`). Older OpenCapTable package lines on the ledger are ignored for “current” classification. **More than one** active CapTable on that package line for the same issuer party is treated as a schema error.
+
+- The ledger may echo `createdEvent.templateId` as `#PackageName:Module:Entity` or as `hash:Module:Entity`. The SDK **validates** each row using **`createdEvent.packageName`** (must match the pinned package) and the **module + entity** suffix of `templateId` (everything after the first `:`), aligned with `OCP_TEMPLATES.capTable`. Missing/empty `packageName` or a mismatched line/path throws `OcpContractError` with `OcpErrorCodes.SCHEMA_MISMATCH`. On success, the raw ledger `templateId` is returned unchanged for downstream use.
+- **`null` state / `none` classification** mean no contract on **that pinned package line** — not “the issuer has no CapTable-shaped contract anywhere.” Other package lines are out of scope for this status.
+
+### Multi-repo SDK sharing (`archiveFullCapTable`, `getSystemOperatorPartyId`)
+
+- These live in `src/functions/OpenCapTable/capTable/archiveFullCapTable.ts` and take `LedgerJsonApiClient` (not `OcpClient`) so explorer/CLI can reuse them.
+- Archive resolves **`templateId`** and **`context.system_operator`** from the live CapTable (version-aware). Optional `systemOperatorPartyId` skips the read when the caller already has it.
+- `archiveFullCapTable` matches the caller’s `capTableContractId` when provided so the correct table is archived if multiple were ever visible.
+- Consumers need a published SDK release to pick up new exports — coordinate multi-repo changes accordingly.
 
 ## Architecture Decision Records (ADRs)
 
-See [[ADRs|ADR Index]] for the full index.
-
-| ADR                                          | Status   | Date       | Summary                                                  |
-| -------------------------------------------- | -------- | ---------- | -------------------------------------------------------- |
-| [[ADR-001-Batch-Cap-Table-Updates\|ADR-001]] | Accepted | 2026-01-12 | Batch Cap Table Updates API using fluent builder pattern |
-
-**When creating a new ADR:**
-
-1. Create the ADR file in the wiki: `ADR-NNN-Short-Title`
-2. **ALWAYS update [[ADRs]]** to add the new ADR to the index table
-3. Link the ADR from any related task files
-
-**ADR Status Values:** Proposed → Accepted → (Superseded/Rejected)
+See [[ADRs]] for the ADR index and lifecycle. When adding an ADR, create `ADR-NNN-Short-Title`, update [[ADRs]], and link it from related notes.
 
 ## Related Repos
 
@@ -495,7 +517,7 @@ See [[ADRs|ADR Index]] for the full index.
 | `canton-node-sdk`             | Low-level Canton client                      | `AGENTS.md`, [canton-node-sdk.fairmint.com](https://canton-node-sdk.fairmint.com/)  |
 | `ocp-equity-certificate`      | Soulbound equity certificate smart contracts | `AGENTS.md`                                                               |
 | `open-captable-protocol-daml` | DAML contracts (OCF impl)                    | `AGENTS.md`                                                               |
-| `open-cap-format-ocf`         | OCF JSON schemas (submodule)                 | [GitHub](https://github.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF) |
+| `Open-Cap-Format-OCF` (`libs/Open-Cap-Format-OCF`) | OCF JSON schemas (git submodule)      | [GitHub](https://github.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF) |
 
 ## Docs
 
@@ -503,3 +525,6 @@ See [[ADRs|ADR Index]] for the full index.
 - Code style: [[Contributing]]
 - ADRs: [[ADRs]]
 - Docs site source: [fairmint/web](https://github.com/fairmint/web) (`apps/ocp-canton-sdk`)
+- Docs site setup: [[Docs-Site]]
+
+_Last reviewed: April 2026_
