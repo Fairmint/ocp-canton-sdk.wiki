@@ -2,6 +2,9 @@
 
 > High-level TypeScript SDK for Open Cap Table Protocol contracts on Canton Network.
 
+The repository **README** is contributor-focused (implementation guidance for maintainers and AI
+assistants). Use this wiki for consumer-facing links, architecture, and workflows.
+
 **End-user / docs site:** [ocp-canton-sdk.fairmint.com](https://ocp-canton-sdk.fairmint.com/) (source: [fairmint/web](https://github.com/fairmint/web))
 
 ## Clone this wiki locally (AI agents: run first)
