@@ -8,7 +8,7 @@ Public documentation for this package is published from the **Fairmint web** mon
 ## Local exploration
 
 - **Node 22+** (align with CI; publish workflow pins 22.14).
-- After `npm install` and `npm run build`, use your editor against `dist/index.d.ts`, or read JSDoc on `OcpClient` and under `src/functions/`.
+- After `npm install` and `npm run build`, use your IDE on `dist/index.d.ts` or **`src/`** — public surfaces carry **TSDoc/JSDoc** (see `OcpClient`, `CapTableBatch`, extensions).
 
 ## Publishing
 

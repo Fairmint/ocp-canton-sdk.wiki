@@ -135,7 +135,7 @@ Each operation exports: `Params`, `Result`, function, and optionally `buildXComm
 
 The `OcpClient` is the primary API surface. Construct it with **`LedgerJsonApiClient`** (required) and **`ValidatorApiClient`** (optional), typically from `new Canton({ ... })` in `@fairmint/canton-node-sdk`. The SDK does not build hidden clients; the same instances you pass in are exposed as `ocp.ledger` and `ocp.validator`.
 
-Methods are grouped under namespaces such as `OpenCapTable` (reads, cap-table batch updates) and extensions for payments.
+Namespaces include **`OpenCapTable`** (entity reads via `*.get()`, cap-table batch updates, archive), **`OpenCapTableReports`**, **`CantonPayments`**, **`PaymentStreams`** (validator-backed helpers need **`validator`** on `OcpClient`), **`CouponMinter`** (rate-limit helpers), and **`context`** (optional cache for Featured App Right / issuer party / cap table contract id). Use **`createBatch`** only when composing custom ledger command batches (`TransactionBatch`); for **`UpdateCapTable`**, prefer **`capTable.update`**. Detailed behavior is documented on **`OcpClient`** in source and **`dist/index.d.ts`**.
 
 ```typescript
 import { Canton } from '@fairmint/canton-node-sdk';
@@ -144,7 +144,7 @@ import { OcpClient } from '@open-captable-protocol/canton';
 const canton = new Canton({ network: 'localnet' });
 const ocp = new OcpClient({ ledger: canton.ledger, validator: canton.validator });
 
-// All get() methods return ContractResult<T> with { data, contractId }
+// All reader get() methods return ContractResult<T> with { data, contractId }
 const { data: issuer } = await ocp.OpenCapTable.issuer.get({ contractId: '...' });
 console.log(issuer.object_type); // 'ISSUER' - discriminated union
 console.log(issuer.legal_name);
@@ -304,6 +304,7 @@ npm run test:integration
 
 ```typescript
 // test/integration/entities/issuer.integration.test.ts
+import { validateOcfObject } from '../../utils/ocfSchemaValidator';
 import { createIntegrationTestSuite } from '../setup';
 import { generateTestId, setupTestIssuer } from '../utils';
 
@@ -311,18 +312,19 @@ createIntegrationTestSuite('Issuer operations', (getContext) => {
   test('creates issuer and reads it back as valid OCF', async () => {
     const ctx = getContext(); // Throws if LocalNet not available
 
-    const issuerSetup = await setupTestIssuer(ctx.ocp, {
+    const testSetup = await setupTestIssuer(ctx.ocp, {
       issuerParty: ctx.issuerParty,
-      featuredAppRightContractDetails: ctx.featuredAppRight,
+      systemOperatorParty: ctx.systemOperatorParty,
+      ocpFactoryContractId: ctx.ocpFactoryContractId,
       issuerData: { id: generateTestId('issuer'), legal_name: 'Test Corp' },
     });
 
-    const ocfResult = await ctx.ocp.OpenCapTable.issuer.getIssuerAsOcf({
-      contractId: issuerSetup.issuerContractId,
+    const ocfResult = await ctx.ocp.OpenCapTable.issuer.get({
+      contractId: testSetup.issuerOcfContractId,
     });
 
-    expect(ocfResult.issuer.object_type).toBe('ISSUER');
-    await validateOcfObject(ocfResult.issuer);
+    expect(ocfResult.data.object_type).toBe('ISSUER');
+    await validateOcfObject(ocfResult.data as unknown as Record<string, unknown>);
   });
 });
 ```
