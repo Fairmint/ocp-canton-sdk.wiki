@@ -5,12 +5,12 @@
 The repository **README** is contributor-focused (implementation guidance for maintainers and AI
 assistants). Use this wiki for consumer-facing links, architecture, and workflows.
 
-**End-user / docs site:** [ocp.canton.fairmint.com](https://ocp.canton.fairmint.com/) (source: [fairmint/web](https://github.com/fairmint/web))
+**End-user / docs site:** [ocp.canton.fairmint.com](https://ocp.canton.fairmint.com/) (source: [Fairmint/web](https://github.com/Fairmint/web))
 
 ## Clone this wiki locally (AI agents: run first)
 
 ```bash
-if [ -d wiki/.git ]; then git -C wiki pull; else git clone https://github.com/fairmint/ocp-canton-sdk.wiki.git wiki; fi
+if [ -d wiki/.git ]; then git -C wiki pull; else git clone https://github.com/Fairmint/ocp-canton-sdk.wiki.git wiki; fi
 ```
 
 ---
@@ -425,7 +425,7 @@ Releases run from **`.github/workflows/publish.yml`** on pushes to `main` or **`
 3. **npm Trusted Publishing (OIDC):** the job sets **`id-token: write`**, uses Node **22.14**, and upgrades to **npm 11.10.0** (per workflow comments). It does **not** set **`NODE_AUTH_TOKEN`**. With [Trusted Publisher](https://docs.npmjs.com/trusted-publishers) configured for this repo on npmjs.org, **no long-lived `NPM_TOKEN` secret** is needed for that workflow.
 4. **Tag:** creates and pushes **`v<version>`** from `package.json`.
 
-Public documentation is published from the **[fairmint/web](https://github.com/fairmint/web)** monorepo (`apps/ocp-canton-sdk`). This repo’s npm publish workflow does not run TypeDoc or deploy GitHub Pages (removed in [PR #367](https://github.com/fairmint/ocp-canton-sdk/pull/367)).
+Public documentation is published from the **[Fairmint/web](https://github.com/Fairmint/web)** monorepo (`apps/ocp-canton-sdk`). This repo’s npm publish workflow does not run TypeDoc or deploy GitHub Pages (removed in [PR #367](https://github.com/Fairmint/ocp-canton-sdk/pull/367)).
 
 PR validation (lint, tests) lives in **`ci.yml`** and related workflows — not in `publish.yml`.
 
@@ -529,7 +529,7 @@ See [[ADRs]] for the ADR index and lifecycle. When adding an ADR, create `ADR-NN
 - End-user docs: [ocp.canton.fairmint.com](https://ocp.canton.fairmint.com/)
 - Code style: [[Contributing]]
 - ADRs: [[ADRs]]
-- Docs site source: [fairmint/web](https://github.com/fairmint/web) (`apps/ocp-canton-sdk`)
+- Docs site source: [Fairmint/web](https://github.com/Fairmint/web) (`apps/ocp-canton-sdk`)
 - Docs site setup: [[Docs-Site]]
 
 _Last reviewed: April 2026_
