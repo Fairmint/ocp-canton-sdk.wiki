@@ -165,6 +165,10 @@ await batch.execute();
 - **Read shape:** `getWarrantIssuanceAsOcf` in `src/functions/OpenCapTable/warrantIssuance/getWarrantIssuanceAsOcf.ts` returns OCF with `object_type: 'TX_WARRANT_ISSUANCE'`.
 - **Optional dates:** When present on the contract, `board_approval_date` and `stockholder_approval_date` are included in DAML→OCF conversion (`damlWarrantIssuanceDataToNative`) so Canton readback matches stored OCF and replication parity checks stay clean.
 - **Stock-class conversion triggers:** OCF `STOCK_CLASS_CONVERSION_RIGHT` with `RATIO_CONVERSION` maps to DAML `OcfAnyConversionRight` tag **`OcfRightStockClass`** (warrant rights use **`OcfRightWarrant`**); readback accepts both tags.
+- **Warrant `conversion_mechanism`:** OCF→DAML rejects missing or non-object mechanisms (explicit null guard) so invalid JSON does not reach the ledger API.
+- **`rounding_type` (stock-class ratio path):** DAML `OcfStockClassConversionRight` has no rounding field. **`CEILING` / `FLOOR`** on OCF input fail fast at encode time; Canton readback always emits **`NORMAL`** for that OCF field on this path (matches stock-class readback elsewhere).
+- **DAML enum JSON:** Read paths tolerate enums as plain strings or `{ tag: "…" }` where the JSON API varies (e.g. stock-class `conversion_mechanism`, warrant `conversion_right` tags). Unknown tags / values surface as parse or validation errors with `UNKNOWN_ENUM_VALUE` where applicable.
+- **Quantity / `quantity_source`:** Encoder treats absent quantity like replication (explicit `null` in DB still maps with the same truthiness rules as the quantity field); if `quantity_source` is present on the contract but not mappable, readback throws instead of silently dropping it.
 - **Schema:** [WarrantIssuance.schema.json](https://raw.githubusercontent.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF/main/schema/objects/transactions/issuance/WarrantIssuance.schema.json) (OCF).
 
 ```typescript
@@ -529,4 +533,4 @@ See [[ADRs]] for the ADR index and lifecycle. When adding an ADR, create `ADR-NN
 - Docs site source: [Fairmint/web](https://github.com/Fairmint/web) (`apps/ocp-canton-sdk`)
 - Docs site setup: [[Docs-Site]]
 
-_Last reviewed: April 2026_
+_Last reviewed: 2026-04-30_
