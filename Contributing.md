@@ -356,7 +356,6 @@ src/
 │   │   ├── capTable/
 │   │   ├── stakeholder/
 │   │   └── ...
-│   ├── CantonPayments/
 │   └── OpenCapTableReports/
 ├── types/
 ├── utils/

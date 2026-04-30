@@ -48,7 +48,6 @@ src/
 │   │   ├── stakeholder/
 │   │   ├── stockClass/
 │   │   └── ...
-│   ├── CantonPayments/     # Airdrop, payment streams
 │   └── OpenCapTableReports/
 ├── types/
 │   ├── native.ts           # OCF-native input types (OcfIssuer, OcfStakeholder, etc.)
@@ -135,7 +134,7 @@ Each operation exports: `Params`, `Result`, function, and optionally `buildXComm
 
 The `OcpClient` is the primary API surface. Construct it with **`LedgerJsonApiClient`** (required) and **`ValidatorApiClient`** (optional), typically from `new Canton({ ... })` in `@fairmint/canton-node-sdk`. The SDK does not build hidden clients; the same instances you pass in are exposed as `ocp.ledger` and `ocp.validator`.
 
-Namespaces include **`OpenCapTable`** (entity reads via `*.get()`, cap-table batch updates, archive), **`OpenCapTableReports`**, **`CantonPayments`**, **`PaymentStreams`** (validator-backed helpers need **`validator`** on `OcpClient`), **`CouponMinter`** (rate-limit helpers), and **`context`** (optional cache for Featured App Right / issuer party / cap table contract id). Use **`createBatch`** only when composing custom ledger command batches (`TransactionBatch`); for **`UpdateCapTable`**, prefer **`capTable.update`**. Detailed behavior is documented on **`OcpClient`** in source and **`dist/index.d.ts`**.
+Methods are grouped under **`OpenCapTable`**, **`OpenCapTableReports`**, and **`context`**. Payment-stream, coupon-minter, and similar validator-backed helpers are not part of this package (removed in v0.4.0); pass **`validator`** when your own integration needs it. Use **`createBatch`** for custom `TransactionBatch` composition; for cap-table updates prefer **`OpenCapTable.capTable.update`**. See **`OcpClient`** in source and **`dist/index.d.ts`** for the full surface.
 
 ```typescript
 import { Canton } from '@fairmint/canton-node-sdk';
@@ -144,7 +143,7 @@ import { OcpClient } from '@open-captable-protocol/canton';
 const canton = new Canton({ network: 'localnet' });
 const ocp = new OcpClient({ ledger: canton.ledger, validator: canton.validator });
 
-// All reader get() methods return ContractResult<T> with { data, contractId }
+// All get() methods return ContractResult<T> with { data, contractId }
 const { data: issuer } = await ocp.OpenCapTable.issuer.get({ contractId: '...' });
 console.log(issuer.object_type); // 'ISSUER' - discriminated union
 console.log(issuer.legal_name);
@@ -305,7 +304,6 @@ npm run test:integration
 
 ```typescript
 // test/integration/entities/issuer.integration.test.ts
-import { validateOcfObject } from '../../utils/ocfSchemaValidator';
 import { createIntegrationTestSuite } from '../setup';
 import { generateTestId, setupTestIssuer } from '../utils';
 
@@ -313,19 +311,18 @@ createIntegrationTestSuite('Issuer operations', (getContext) => {
   test('creates issuer and reads it back as valid OCF', async () => {
     const ctx = getContext(); // Throws if LocalNet not available
 
-    const testSetup = await setupTestIssuer(ctx.ocp, {
+    const issuerSetup = await setupTestIssuer(ctx.ocp, {
       issuerParty: ctx.issuerParty,
-      systemOperatorParty: ctx.systemOperatorParty,
-      ocpFactoryContractId: ctx.ocpFactoryContractId,
+      featuredAppRightContractDetails: ctx.featuredAppRight,
       issuerData: { id: generateTestId('issuer'), legal_name: 'Test Corp' },
     });
 
-    const ocfResult = await ctx.ocp.OpenCapTable.issuer.get({
-      contractId: testSetup.issuerOcfContractId,
+    const ocfResult = await ctx.ocp.OpenCapTable.issuer.getIssuerAsOcf({
+      contractId: issuerSetup.issuerContractId,
     });
 
-    expect(ocfResult.data.object_type).toBe('ISSUER');
-    await validateOcfObject(ocfResult.data as unknown as Record<string, unknown>);
+    expect(ocfResult.issuer.object_type).toBe('ISSUER');
+    await validateOcfObject(ocfResult.issuer);
   });
 });
 ```
@@ -426,7 +423,7 @@ Releases run from **`.github/workflows/publish.yml`** on pushes to `main` or **`
 3. **npm Trusted Publishing (OIDC):** the job sets **`id-token: write`**, uses Node **22.14**, and upgrades to **npm 11.10.0** (per workflow comments). It does **not** set **`NODE_AUTH_TOKEN`**. With [Trusted Publisher](https://docs.npmjs.com/trusted-publishers) configured for this repo on npmjs.org, **no long-lived `NPM_TOKEN` secret** is needed for that workflow.
 4. **Tag:** creates and pushes **`v<version>`** from `package.json`.
 
-Public documentation is published from the **[Fairmint/web](https://github.com/Fairmint/web)** monorepo (`apps/ocp-canton-sdk`). This repo’s npm publish workflow does not run TypeDoc or deploy GitHub Pages (removed in [PR #367](https://github.com/Fairmint/ocp-canton-sdk/pull/367)).
+Public documentation is published from the **[Fairmint/web](https://github.com/Fairmint/web)** monorepo (`apps/ocp-canton-sdk`); this repository's npm publish workflow no longer runs TypeDoc or deploys GitHub Pages.
 
 PR validation (lint, tests) lives in **`ci.yml`** and related workflows — not in `publish.yml`.
 
@@ -519,7 +516,6 @@ See [[ADRs]] for the ADR index and lifecycle. When adding an ADR, create `ADR-NN
 | ----------------------------- | -------------------------------------------- | ------------------------------------------------------------------------- |
 | `canton`                      | Trading infrastructure, ADRs                 | `AGENTS.md`                                                               |
 | `canton-explorer`             | Next.js explorer UI                          | `AGENTS.md`, [cantonops.fairmint.com](https://cantonops.fairmint.com/)    |
-| `canton-fairmint-sdk`         | Shared TypeScript utilities                  | `AGENTS.md`                                                               |
 | `canton-node-sdk`             | Low-level Canton client                      | `AGENTS.md`, [sdk.canton.fairmint.com](https://sdk.canton.fairmint.com/)  |
 | `ocp-equity-certificate`      | Soulbound equity certificate smart contracts | `AGENTS.md`                                                               |
 | `open-captable-protocol-daml` | DAML contracts (OCF impl)                    | `AGENTS.md`                                                               |
