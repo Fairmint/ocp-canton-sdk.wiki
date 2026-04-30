@@ -21,7 +21,7 @@ An Architecture Decision Record (ADR) documents a significant architectural deci
 | Status     | Meaning                               |
 | ---------- | ------------------------------------- |
 | Proposed   | Under discussion, not yet approved    |
-| Accepted   | Approved; for this SDK usually also implemented (verify the ADR body) |
+| Accepted   | Approved and reflected in `main`; spot-check the ADR body against the codebase when behavior changes |
 | Rejected   | Considered but not adopted            |
 | Superseded | Replaced by a newer ADR               |
 

@@ -165,6 +165,7 @@ await batch.execute();
 - **Batch key:** `warrantIssuance` on `capTable.update().create('warrantIssuance', …)` (same pattern as other cap-table creates).
 - **Read shape:** `getWarrantIssuanceAsOcf` in `src/functions/OpenCapTable/warrantIssuance/getWarrantIssuanceAsOcf.ts` returns OCF with `object_type: 'TX_WARRANT_ISSUANCE'`.
 - **Optional dates:** When present on the contract, `board_approval_date` and `stockholder_approval_date` are included in DAML→OCF conversion (`damlWarrantIssuanceDataToNative`) so Canton readback matches stored OCF and replication parity checks stay clean.
+- **Stock-class conversion triggers:** OCF `STOCK_CLASS_CONVERSION_RIGHT` with `RATIO_CONVERSION` maps to DAML `OcfAnyConversionRight` tag **`OcfRightStockClass`** (warrant rights use **`OcfRightWarrant`**); readback accepts both tags.
 - **Schema:** [WarrantIssuance.schema.json](https://raw.githubusercontent.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF/main/schema/objects/transactions/issuance/WarrantIssuance.schema.json) (OCF).
 
 ```typescript
