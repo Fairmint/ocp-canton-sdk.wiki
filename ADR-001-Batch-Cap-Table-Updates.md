@@ -123,6 +123,12 @@ The batch approach applies to writes (create/edit/delete). Reads still query ind
 
 State reads use the symbolic CapTable template id from the pinned DAML JS package for queries; returned rows are validated with **`createdEvent.packageName`** plus the **module/entity path** after the package reference in `templateId` (not full-string equality), so hash-form `templateId` from the participant is accepted when it matches the pinned line. Multiple active CapTables on that line for the same issuer are rejected. Archive uses the live contract’s `templateId` and `context.system_operator` so archiving stays consistent across template versions.
 
+## Post-acceptance: Package scope (v0.4.0)
+
+**ADR status:** still **Accepted** — batch `UpdateCapTable` remains the primary cap-table write path.
+
+In **v0.4.0**, non-OCP helpers (CantonPayments, PaymentStreams, CouponMinter) were **removed** from this npm package. They were never part of this ADR’s batch design; consumers that need those flows call the same **`ledger`** / **`validator`** instances passed into `OcpClient` (see `OcpClient` TSDoc and [[Home]] — *OcpClient API*).
+
 ## Open Questions
 
 1. Should we support mixing operations across multiple cap tables in one call?
