@@ -134,7 +134,7 @@ Each operation exports: `Params`, `Result`, function, and optionally `buildXComm
 
 The `OcpClient` is the primary API surface. Construct it with **`LedgerJsonApiClient`** (required) and **`ValidatorApiClient`** (optional), typically from `new Canton({ ... })` in `@fairmint/canton-node-sdk`. The SDK does not build hidden clients; the same instances you pass in are exposed as `ocp.ledger` and `ocp.validator`.
 
-Methods are grouped under **`OpenCapTable`**, **`OpenCapTableReports`**, and **`context`**. Payment-stream, coupon-minter, and similar validator-backed helpers are not part of this package (removed in v0.4.0); pass **`validator`** when your own integration needs it. Use **`createBatch`** for custom `TransactionBatch` composition; for cap-table updates prefer **`OpenCapTable.capTable.update`**. See **`OcpClient`** in source and **`dist/index.d.ts`** for the full surface.
+Methods are grouped under **`OpenCapTable`**, **`OpenCapTableReports`**, and **`context`**. Report creation paths resolve the **reports factory** contract id for the client’s **network** from **`reports-factory-contract-id.json`** in **`@fairmint/open-captable-protocol-daml-js`** (bump that package when published ids change). Payment-stream, coupon-minter, and similar validator-backed helpers are not part of this package (removed in v0.4.0); pass **`validator`** when your own integration needs it. Use **`createBatch`** for custom `TransactionBatch` composition; for cap-table updates prefer **`OpenCapTable.capTable.update`**. See **`OcpClient`** in source and **`dist/index.d.ts`** for the full surface.
 
 ```typescript
 import { Canton } from '@fairmint/canton-node-sdk';
@@ -396,7 +396,7 @@ The Open Cap Table **DAR path** is resolved from the pinned **`@fairmint/open-ca
 
 - Import **`resolveOpenCapTableDarPath`** from **`@fairmint/open-captable-protocol-daml-js/openCapTableDarPath`**. This module is the single source of truth; it resolves the packaged DAR or a build from a sibling **`open-captable-protocol-daml`** checkout / env as the package defines.
 - This repo wraps it in **`resolveOpenCapTableDarForOcpSdkRepo()`** (`scripts/lib/resolveOpenCapTableDarForOcpSdkRepo.ts`), used by **`test/integration/setup/contractDeployment.ts`** and **`scripts/quickstart/deployContracts.ts`**.
-- **CI** runs **`scripts/ci/assert-min-open-captable-daml-js.mjs`** so the pinned dev dependency and **`peerDependencies`** floor stay aligned with the DAR resolver API (bump the script when that API changes).
+- **CI** uses **`check-pinned-deps`** (see **`.github/workflows/ci.yml`**) so exact versions in `package.json` (including **`@fairmint/open-captable-protocol-daml-js`**) stay pinned; align upgrades with **`peerDependencies`** and release notes.
 - The package **root** export is browser-safe (no `fs`); DAR path resolution lives on the **`openCapTableDarPath`** subpath (`resolveOpenCapTableDarPath`).
 - Keep **`@fairmint/open-captable-protocol-daml-js`** at or above the **`peerDependencies`** floor in `package.json` (currently **≥ 0.2.160**). If resolution fails, install or upgrade the npm package or build the DAR from **`open-captable-protocol-daml`** as the error message describes.
 
@@ -533,4 +533,4 @@ See [[ADRs]] for the ADR index and lifecycle. When adding an ADR, create `ADR-NN
 - Docs site source: [Fairmint/web](https://github.com/Fairmint/web) (`apps/ocp-canton-sdk`)
 - Docs site setup: [[Docs-Site]]
 
-_Last reviewed: 2026-04-30_
+_Last reviewed: 2026-05-04_
