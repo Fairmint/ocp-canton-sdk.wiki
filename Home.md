@@ -246,9 +246,9 @@ const amount = typeof data.amount === 'number' ? data.amount.toString() : data.a
 
 ## Non-Negotiables
 
-1. **Strict TypeScript** — No `any`/`unknown`, no broad assertions
+1. **Strict TypeScript** — No `any`; no broad assertions
    - Use type guards instead of `as any` casts
-   - Prefer `unknown` + type narrowing over `any` when type is truly unknown
+   - Use `unknown` only at untyped boundaries and narrow (type guards, `typeof`, `in`) before use — never as an untyped blob
 2. **Fail fast** — Validate early, throw with actionable messages
 3. **Never silently ignore errors** — Prefer failing over hiding problems
    - No empty catch blocks that swallow errors
@@ -418,7 +418,7 @@ When upgrading `@fairmint/open-captable-protocol-daml-js`:
 
 ## NPM Publishing
 
-Releases run from **`.github/workflows/publish.yml`** on pushes to `main` or **`workflow_dispatch`**.
+Releases run from **`.github/workflows/publish.yml`** on pushes to `main` or **`workflow_dispatch`**. (In GitHub’s UI the workflow may still appear under a historical name such as “Deploy Docs”; this repository only publishes the package to npm.)
 
 ### How It Works
 

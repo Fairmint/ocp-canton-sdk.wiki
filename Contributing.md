@@ -9,7 +9,8 @@ consistency and maintainability.
 
 #### Strict Typing
 
-- **Never use `any` or `unknown`** without proper justification
+- **Never use `any`** — it bypasses the type checker; use explicit types and DAML-generated types instead
+- **`unknown` is allowed only at untyped boundaries** (e.g. external JSON); narrow with type guards, `typeof`, or `in` before reading properties — do not treat `unknown` as a free-form escape hatch
 - Always specify explicit types for function parameters and return values
 - Prefer type inference for local variables where the type is obvious
 - Use proper DAML-generated types from `@fairmint/open-captable-protocol-daml-js`

@@ -9,9 +9,9 @@ This ADR is **accepted** and **implemented** in the shipped SDK: `OcpClient.Open
 
 ## Context
 
-The OCP Canton SDK currently uses individual DAML choices for each OCF entity operation (e.g.,
-`CreateStakeholder`, `EditStockClass`, `DeleteDocument`). However, the underlying DAML CapTable
-contract has evolved to use a unified batch `UpdateCapTable` choice that handles all creates, edits,
+Before this change, the OCP Canton SDK used individual DAML choices for each OCF entity operation (e.g.,
+`CreateStakeholder`, `EditStockClass`, `DeleteDocument`). The underlying DAML CapTable
+contract had evolved to expose a unified batch `UpdateCapTable` choice that handles all creates, edits,
 and deletes in a single atomic transaction.
 
 ### Current SDK Architecture (writes)
