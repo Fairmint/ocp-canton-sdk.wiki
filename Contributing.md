@@ -357,7 +357,6 @@ src/
 │   │   ├── capTable/
 │   │   ├── stakeholder/
 │   │   └── ...
-│   └── OpenCapTableReports/
 ├── types/
 ├── utils/
 │   └── typeConversions.ts

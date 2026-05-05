@@ -52,7 +52,6 @@ src/
 │   │   ├── stakeholder/
 │   │   ├── stockClass/
 │   │   └── ...
-│   └── OpenCapTableReports/
 ├── types/
 │   ├── native.ts           # OCF-native input types (OcfIssuer, OcfStakeholder, etc.)
 │   ├── output.ts           # OCF output types with object_type discriminant (OcfIssuerOutput, etc.)
@@ -138,7 +137,7 @@ Each operation exports: `Params`, `Result`, function, and optionally `buildXComm
 
 The `OcpClient` is the primary API surface. Construct it with **`LedgerJsonApiClient`** (required) and **`ValidatorApiClient`** (optional), typically from `new Canton({ ... })` in `@fairmint/canton-node-sdk`. The SDK does not build hidden clients; the same instances you pass in are exposed as `ocp.ledger` and `ocp.validator`.
 
-Methods are grouped under **`OpenCapTable`**, **`OpenCapTableReports`**, and **`context`**. Report creation paths resolve the **reports factory** contract id for the client’s **network** from **`reports-factory-contract-id.json`** in **`@fairmint/open-captable-protocol-daml-js`** (bump that package when published ids change). Payment-stream, coupon-minter, and similar validator-backed helpers are not part of this package (removed in v0.4.0); pass **`validator`** when your own integration needs it. Use **`createBatch`** for custom `TransactionBatch` composition; for cap-table updates prefer **`OpenCapTable.capTable.update`**. See **`OcpClient`** in source and **`dist/index.d.ts`** for the full surface.
+Methods are grouped under **`OpenCapTable`** and **`context`**. Company valuation report helpers previously under **`OpenCapTableReports`** were moved to **`@fairmint/canton-node-sdk`** ([PR #379](https://github.com/Fairmint/ocp-canton-sdk/pull/379)); this package stays focused on OCP cap-table operations and OCF-shaped reads. Payment-stream, coupon-minter, and similar validator-backed flows are not part of this package (removed in v0.4.0); pass **`validator`** when your integration needs them. Use **`createBatch`** for custom `TransactionBatch` composition; for cap-table updates prefer **`OpenCapTable.capTable.update`**. See **`OcpClient`** in source and **`dist/index.d.ts`** for the full surface.
 
 ```typescript
 import { Canton } from '@fairmint/canton-node-sdk';
@@ -325,12 +324,12 @@ createIntegrationTestSuite('Issuer operations', (getContext) => {
       issuerData: { id: generateTestId('issuer'), legal_name: 'Test Corp' },
     });
 
-    const ocfResult = await ctx.ocp.OpenCapTable.issuer.getIssuerAsOcf({
-      contractId: issuerSetup.issuerContractId,
+    const ocfResult = await ctx.ocp.OpenCapTable.issuer.get({
+      contractId: issuerSetup.issuerOcfContractId,
     });
 
-    expect(ocfResult.issuer.object_type).toBe('ISSUER');
-    await validateOcfObject(ocfResult.issuer);
+    expect(ocfResult.data.object_type).toBe('ISSUER');
+    await validateOcfObject(ocfResult.data as unknown as Record<string, unknown>);
   });
 });
 ```
