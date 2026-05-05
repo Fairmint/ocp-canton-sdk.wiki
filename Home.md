@@ -137,7 +137,11 @@ Each operation exports: `Params`, `Result`, function, and optionally `buildXComm
 
 The `OcpClient` is the primary API surface. Construct it with **`LedgerJsonApiClient`** (required) and **`ValidatorApiClient`** (optional), typically from `new Canton({ ... })` in `@fairmint/canton-node-sdk`. The SDK does not build hidden clients; the same instances you pass in are exposed as `ocp.ledger` and `ocp.validator`.
 
-Methods are grouped under **`OpenCapTable`** and **`context`**. Company valuation report helpers previously under **`OpenCapTableReports`** were moved to **`@fairmint/canton-node-sdk`** ([PR #379](https://github.com/Fairmint/ocp-canton-sdk/pull/379)); this package stays focused on OCP cap-table operations and OCF-shaped reads. Payment-stream, coupon-minter, and similar validator-backed flows are not part of this package (removed in v0.4.0); pass **`validator`** when your integration needs them. Use **`createBatch`** for custom `TransactionBatch` composition; for cap-table updates prefer **`OpenCapTable.capTable.update`**. See **`OcpClient`** in source and **`dist/index.d.ts`** for the full surface.
+Methods are grouped under **`OpenCapTable`** and **`context`**. **Company valuation reports** (`OpenCapTableReports` DAML) are not exported from this package — use **`@fairmint/canton-fairmint-sdk`** (`createFairmintOcpClient`) with **`@fairmint/daml-js`** (v0.5.0+; see `OcpClient` module TSDoc on `main`). This package stays focused on OCP cap-table operations and OCF-shaped reads.
+
+**`OcpClient.context`** caches **issuer party** and **cap table contract id** only. FeaturedAppRight is **not** stored on context (`setFeaturedAppRight` / `requireFeaturedAppRight` removed in [PR #380](https://github.com/Fairmint/ocp-canton-sdk/pull/380)); pass **`featuredAppRightContractDetails`** on each command or helper that requires that disclosure (often from validator lookup), as in integration tests and `CreateStakeholderParams`-style examples below.
+
+Payment-stream, coupon-minter, and similar validator-backed flows are not part of this package (removed in v0.4.0); pass **`validator`** when your integration needs them. Use **`createBatch`** for custom `TransactionBatch` composition; for cap-table updates prefer **`OpenCapTable.capTable.update`**. See **`OcpClient`** in source and **`dist/index.d.ts`** for the full surface.
 
 ```typescript
 import { Canton } from '@fairmint/canton-node-sdk';
