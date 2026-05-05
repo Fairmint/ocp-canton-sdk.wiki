@@ -370,6 +370,10 @@ src/
 - Use exact versions for critical dependencies
 - Document why non-obvious dependencies are needed
 
+## License
+
+By contributing, you agree your contributions are licensed under the same terms as the project: **GPL-3.0-only** (see repository `LICENSE`).
+
 ## Questions?
 
 If you're unsure about a pattern or have suggestions for improvements, open an issue for discussion.

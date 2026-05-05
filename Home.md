@@ -7,6 +7,10 @@ assistants). Use this wiki for consumer-facing links, architecture, and workflow
 
 **End-user / docs site:** [ocp.canton.fairmint.com](https://ocp.canton.fairmint.com/) (source: [Fairmint/web](https://github.com/Fairmint/web))
 
+## License
+
+The SDK is **GNU General Public License v3.0 only** (`GPL-3.0-only`). Full text: `LICENSE` in the repository root; npm metadata matches (`package.json`).
+
 ## Clone this wiki locally (AI agents: run first)
 
 ```bash
@@ -533,4 +537,4 @@ See [[ADRs]] for the ADR index and lifecycle. When adding an ADR, create `ADR-NN
 - Docs site source: [Fairmint/web](https://github.com/Fairmint/web) (`apps/ocp-canton-sdk`)
 - Docs site setup: [[Docs-Site]]
 
-_Last reviewed: 2026-05-04_
+_Last reviewed: 2026-05-05_
