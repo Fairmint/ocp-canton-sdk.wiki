@@ -45,8 +45,8 @@ Canton Network          # DAML contracts
 src/
 ├── functions/              # One operation per file
 │   ├── OpenCapTable/       # OCF object operations
-│   │   ├── factory/        # OcpFactory (createFactory for custom networks)
-│   │   │   └── createFactory.ts
+│   │   ├── factory/
+│   │   │   └── createFactory.ts    # OcpFactory deploy (localnet, staging, custom networks)
 │   │   ├── issuer/
 │   │   │   ├── createIssuer.ts
 │   │   │   ├── getIssuerAsOcf.ts
@@ -62,7 +62,7 @@ src/
 │   └── daml.ts             # Re-exported DAML package types
 ├── utils/
 │   ├── typeConversions.ts  # DAML ↔ OCF conversions
-│   └── TransactionBatch.ts # Multi-command helper
+│   └── …                   # helpers (e.g. replication, validation); `TransactionBatch` lives in canton-node-sdk via `OcpClient.createBatch`
 └── OcpClient.ts            # Facade; consumes injected ledger (and optional validator) clients
 
 test/
@@ -139,6 +139,8 @@ Each operation exports: `Params`, `Result`, function, and optionally `buildXComm
 
 The `OcpClient` is the primary API surface. Construct it with **`LedgerJsonApiClient`** (required) and **`ValidatorApiClient`** (optional), typically from `new Canton({ ... })` in `@fairmint/canton-node-sdk`. The SDK does not build hidden clients; the same instances you pass in are exposed as `ocp.ledger` and `ocp.validator`.
 
+**OCP Factory (issuer authorization):** On **mainnet** and **devnet**, the SDK resolves the deployed factory from the bundled network map in `@fairmint/open-captable-protocol-daml-js`. For **localnet**, **staging**, or any custom deployment, pass optional **`factory: { contractId, templateId }`** on the client (type **`OcpFactoryCoordinates`**), or pass **`factoryContractId`** / **`factoryTemplateId`** on each **`OpenCapTable.issuerAuthorization.authorize()`** call. If both per-call fields are omitted, the client-level `factory` is merged in; if you pass **either** per-call field, you must pass **both**—they replace the client default and are **not** merged with partial client coords. To deploy a factory on a fresh ledger, use **`createFactory(ledger, { systemOperator, templateId? })`** (exported from the package); its result shape matches the `factory` constructor option.
+
 Methods are grouped under **`OpenCapTable`** and **`context`**. **Company valuation reports** (`OpenCapTableReports` DAML) are not exported from this package — use **`@fairmint/canton-fairmint-sdk`** (`createFairmintOcpClient`) with **`@fairmint/daml-js`** (v0.5.0+; see `OcpClient` module TSDoc on `main`). This package stays focused on OCP cap-table operations and OCF-shaped reads.
 
 **`OcpClient.context`** caches **issuer party** and **cap table contract id** only. FeaturedAppRight is **not** stored on context (`setFeaturedAppRight` / `requireFeaturedAppRight` removed in [PR #380](https://github.com/Fairmint/ocp-canton-sdk/pull/380)); pass **`featuredAppRightContractDetails`** on each command or helper that requires that disclosure (often from validator lookup), as in integration tests and `CreateStakeholderParams`-style examples below.
@@ -151,6 +153,9 @@ import { OcpClient } from '@open-captable-protocol/canton';
 
 const canton = new Canton({ network: 'localnet' });
 const ocp = new OcpClient({ ledger: canton.ledger, validator: canton.validator });
+
+// Custom / localnet factory (optional): new OcpClient({ ledger, factory: { contractId, templateId } })
+// Deploy first with createFactory(ledger, { systemOperator }) if the network has no bundled factory.
 
 // All get() methods return ContractResult<T> with { data, contractId }
 const { data: issuer } = await ocp.OpenCapTable.issuer.get({ contractId: '...' });
@@ -170,29 +175,30 @@ await batch.execute();
 
 ### OcpFactory and `createFactory` (custom networks)
 
-Issuer authorization is exercised on the **`OcpFactory`** contract (DAML module **`Fairmint.OpenCapTable.OcpFactory`**). On **mainnet** and **devnet**, `authorizeIssuer` resolves the factory **contract id** and **template id** from the pinned **`@fairmint/open-captable-protocol-daml-js`** metadata (`ocp-factory-contract-id.json`) using **`ledger.getNetwork()`** — you do not call **`createFactory`**.
+`authorizeIssuer` exercises choices on the **`OcpFactory`** contract (`Fairmint.OpenCapTable.OcpFactory`). When **`ledger.getNetwork()`** is **mainnet** or **devnet**, **contract id** and **template id** resolve from **`ocp-factory-contract-id.json`** in the pinned **`@fairmint/open-captable-protocol-daml-js`** package—no **`createFactory`** call.
 
-For **localnet**, **staging**, or any deployment **without** that network metadata, deploy a factory, then pass the result into **`authorize`**:
+For other networks, deploy once, then pass **`{ contractId, templateId }`** via **`new OcpClient({ …, factory })`** (see merge rules above) or per-call on **`authorize`**:
 
 ```typescript
 import { Canton } from '@fairmint/canton-node-sdk';
 import { OcpClient, createFactory } from '@open-captable-protocol/canton';
 
 const canton = new Canton({ network: 'localnet' });
-const factory = await createFactory(canton.ledger, {
+const deployed = await createFactory(canton.ledger, {
   systemOperator: systemOperatorPartyId,
-  // templateId — optional; defaults to OCP_TEMPLATES.ocpFactory from the pinned daml-js package
+  // templateId optional — defaults to OCP_TEMPLATES.ocpFactory
 });
 
-const ocp = new OcpClient({ ledger: canton.ledger, validator: canton.validator });
-await ocp.OpenCapTable.issuerAuthorization.authorize({
-  issuer: issuerPartyId,
-  factoryContractId: factory.contractId,
-  factoryTemplateId: factory.templateId,
+const ocp = new OcpClient({
+  ledger: canton.ledger,
+  validator: canton.validator,
+  factory: { contractId: deployed.contractId, templateId: deployed.templateId },
 });
+
+await ocp.OpenCapTable.issuerAuthorization.authorize({ issuer: issuerPartyId });
 ```
 
-**API:** `createFactory(client, params)` → `{ contractId, templateId, updateId }`. **Source:** `src/functions/OpenCapTable/factory/createFactory.ts` (package root export). See [PR #382](https://github.com/Fairmint/ocp-canton-sdk/pull/382).
+**API:** `createFactory(client, params)` → `{ contractId, templateId, updateId }`. **Source:** `src/functions/OpenCapTable/factory/createFactory.ts` (root export). See [PR #382](https://github.com/Fairmint/ocp-canton-sdk/pull/382).
 
 ### Warrant issuance (batch + readback)
 

@@ -355,6 +355,7 @@ src/
 ├── functions/
 │   ├── OpenCapTable/     # OCF entities, capTable batch, reads/writes
 │   │   ├── capTable/
+│   │   ├── factory/      # createFactory (custom-network OcpFactory deploy)
 │   │   ├── stakeholder/
 │   │   └── ...
 ├── types/
