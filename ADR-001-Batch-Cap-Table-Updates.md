@@ -129,6 +129,8 @@ State reads use the symbolic CapTable template id from the pinned DAML JS packag
 
 In **v0.4.0**, non-OCP helpers (CantonPayments, PaymentStreams, CouponMinter) were **removed** from this npm package. They were never part of this ADR’s batch design; consumers that need those flows call the same **`ledger`** / **`validator`** instances passed into `OcpClient` (see `OcpClient` TSDoc and [[Home]] — *OcpClient API*).
 
+Issuer setup on a **custom** ledger (no mainnet/devnet factory in `ocp-factory-contract-id.json`) uses a separate public helper, **`createFactory`**, to deploy **`OcpFactory`** before `AuthorizeIssuer` — not part of batch `UpdateCapTable`; see [[Home]] and [PR #382](https://github.com/Fairmint/ocp-canton-sdk/pull/382).
+
 ## Open Questions
 
 1. Should we support mixing operations across multiple cap tables in one call?

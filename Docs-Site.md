@@ -8,7 +8,8 @@ Public documentation for this package is published from the **Fairmint web** mon
 ## Local exploration
 
 - **Node 22+** (align with CI; publish workflow pins 22.14).
-- After `npm install` and `npm run build`, use your IDE on `dist/index.d.ts` or **`src/`** — public surfaces carry **TSDoc/JSDoc** (see `OcpClient`, `CapTableBatch`).
+- After `npm install` and `npm run build`, use your IDE on `dist/index.d.ts` or **`src/`** — public surfaces carry **TSDoc/JSDoc** (see `OcpClient`, `CapTableBatch`, **`createFactory`**).
+- Wiki [[Home]] documents **`createFactory`** / **`OcpFactory`** for ledgers without bundled mainnet–devnet factory metadata.
 
 ## Publishing
 

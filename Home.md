@@ -45,6 +45,8 @@ Canton Network          # DAML contracts
 src/
 ├── functions/              # One operation per file
 │   ├── OpenCapTable/       # OCF object operations
+│   │   ├── factory/        # OcpFactory (createFactory for custom networks)
+│   │   │   └── createFactory.ts
 │   │   ├── issuer/
 │   │   │   ├── createIssuer.ts
 │   │   │   ├── getIssuerAsOcf.ts
@@ -165,6 +167,32 @@ const batch = ocp.OpenCapTable.capTable.update({
 batch.create('stakeholder', stakeholderData);
 await batch.execute();
 ```
+
+### OcpFactory and `createFactory` (custom networks)
+
+Issuer authorization is exercised on the **`OcpFactory`** contract (DAML module **`Fairmint.OpenCapTable.OcpFactory`**). On **mainnet** and **devnet**, `authorizeIssuer` resolves the factory **contract id** and **template id** from the pinned **`@fairmint/open-captable-protocol-daml-js`** metadata (`ocp-factory-contract-id.json`) using **`ledger.getNetwork()`** — you do not call **`createFactory`**.
+
+For **localnet**, **staging**, or any deployment **without** that network metadata, deploy a factory, then pass the result into **`authorize`**:
+
+```typescript
+import { Canton } from '@fairmint/canton-node-sdk';
+import { OcpClient, createFactory } from '@open-captable-protocol/canton';
+
+const canton = new Canton({ network: 'localnet' });
+const factory = await createFactory(canton.ledger, {
+  systemOperator: systemOperatorPartyId,
+  // templateId — optional; defaults to OCP_TEMPLATES.ocpFactory from the pinned daml-js package
+});
+
+const ocp = new OcpClient({ ledger: canton.ledger, validator: canton.validator });
+await ocp.OpenCapTable.issuerAuthorization.authorize({
+  issuer: issuerPartyId,
+  factoryContractId: factory.contractId,
+  factoryTemplateId: factory.templateId,
+});
+```
+
+**API:** `createFactory(client, params)` → `{ contractId, templateId, updateId }`. **Source:** `src/functions/OpenCapTable/factory/createFactory.ts` (package root export). See [PR #382](https://github.com/Fairmint/ocp-canton-sdk/pull/382).
 
 ### Warrant issuance (batch + readback)
 
@@ -540,4 +568,4 @@ See [[ADRs]] for the ADR index and lifecycle. When adding an ADR, create `ADR-NN
 - Docs site source: [Fairmint/web](https://github.com/Fairmint/web) (`apps/ocp-canton-sdk`)
 - Docs site setup: [[Docs-Site]]
 
-_Last reviewed: 2026-05-05_
+_Last reviewed: 2026-05-06_
