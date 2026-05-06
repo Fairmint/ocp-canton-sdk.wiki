@@ -273,6 +273,8 @@ test('does something', async () => {
   - Explaining "why" not "what"
 - JSDoc for public APIs only
 
+User-facing examples in JSDoc/TSDoc should prefer plain string IDs unless the change specifically demonstrates branded types.
+
 ```typescript
 // ❌ Bad - obvious
 // Convert date to DAML time

@@ -91,6 +91,8 @@ test/
     └── ocfSchemaValidator.ts
 ```
 
+**API IDs:** Parameters accept plain `string` contract and party IDs. Optional helpers `toPartyId` / `toContractId` in `types/branded.ts` tighten nominal types where you want them; typical examples do not require them.
+
 ## Entity Folder Organization (CRITICAL)
 
 **Each OCF entity type MUST have its own folder** with converter implementations:

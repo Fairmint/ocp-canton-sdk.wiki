@@ -30,7 +30,7 @@ An Architecture Decision Record (ADR) documents a significant architectural deci
 1. Create a new wiki page: `ADR-NNN-Short-Title`
 2. Use the template structure from existing ADRs
 3. **Update this page** to add the ADR to the index table above
-4. Link from relevant task files
+4. Link from [[Home]] or [[Contributing]] where the decision affects contributors or consumers
 
 ## Template
 

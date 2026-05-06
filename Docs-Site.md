@@ -9,6 +9,7 @@ Public documentation for this package is published from the **Fairmint web** mon
 
 - **Node 22+** (align with CI; publish workflow pins 22.14).
 - After `npm install` and `npm run build`, use your IDE on `dist/index.d.ts` or **`src/`** — public surfaces carry **TSDoc/JSDoc** (see `OcpClient`, `CapTableBatch`, **`createFactory`**).
+- **Examples & IDs:** TypeDoc, `.d.ts`, and IDE snippets use plain `string` IDs; link to branded helpers (`types/branded.ts`, e.g. `toPartyId` / `toContractId`) only when documenting optional strict typing (see architecture tree on [[Home]]).
 - Wiki [[Home]] documents **`createFactory`** / **`OcpFactory`** for ledgers without bundled mainnet–devnet factory metadata.
 
 ## Publishing
