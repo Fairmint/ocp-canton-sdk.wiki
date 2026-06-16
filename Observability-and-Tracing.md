@@ -87,10 +87,12 @@ These paths call `submitObservedTransactionTree` today:
 | API | `operation` telemetry |
 | --- | --------------------- |
 | `OpenCapTable.capTable.update()` → `CapTableBatch.execute()` | `capTable.update` |
-| `OpenCapTable.capTable.archive()` | `capTable.archive` |
+| `OpenCapTable.capTable.archive()` | `archiveCapTable` |
 | `createFactory()` (package export) | `createFactory` |
-| `OpenCapTable.issuerAuthorization.authorize()` | `issuerAuthorization.authorize` |
-| `OpenCapTable.issuerAuthorization.withdraw()` | `issuerAuthorization.withdraw` |
+| `OpenCapTable.issuerAuthorization.authorize()` | `authorizeIssuer` |
+| `OpenCapTable.issuerAuthorization.withdraw()` | `withdrawAuthorization` |
+
+`archiveFullCapTable` does not forward observability options.
 
 Read paths and manual `CapTableBatch.build()` (submit outside the SDK) do not invoke these hooks unless you wire them yourself.
 
