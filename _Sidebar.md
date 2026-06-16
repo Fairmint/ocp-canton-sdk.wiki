@@ -3,6 +3,7 @@
 * [Home](Home)
 * [Contributing](Contributing)
 * [Docs Site](Docs-Site)
+* [Environment Configuration](Environment-Configuration)
 * [Observability and Tracing](Observability-and-Tracing)
 * **ADRs**
   * [ADR index](ADRs)

@@ -149,6 +149,8 @@ Methods are grouped under **`OpenCapTable`** and **`context`**. **Company valuat
 
 **Observability:** Write operations accept optional command context, logger hooks, and metrics hooks. See [[Observability and Tracing]] for `workflowId`, `commandId`, `submissionId`, and log-only `traceContext` behavior.
 
+**Environment configuration:** Use the LocalNet, DevNet, TestNet, MainNet, or env-var helpers when you want the SDK to create Canton clients. See [[Environment Configuration]].
+
 Payment-stream, coupon-minter, and similar validator-backed flows are not part of this package (removed in v0.4.0); pass **`validator`** when your integration needs them. Use **`createBatch`** for custom `TransactionBatch` composition; for cap-table updates prefer **`OpenCapTable.capTable.update`**. See **`OcpClient`** in source and **`dist/index.d.ts`** for the full surface.
 
 ```typescript
