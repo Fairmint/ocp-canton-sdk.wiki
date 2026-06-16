@@ -20,7 +20,7 @@ The constructor does not build hidden clients. The same instances passed in are 
 Use preset helpers when the OCP SDK should create the underlying Canton clients from an environment configuration.
 
 ```ts
-import { OcpClient, loadEnvironmentConfigFromEnv, validateConfig } from '@open-captable-protocol/canton';
+import { OcpClient } from '@open-captable-protocol/canton';
 
 const local = OcpClient.forLocalNet({ party: 'app_provider::party' });
 
@@ -34,17 +34,43 @@ const devnet = OcpClient.forDevNet({
   partyId: process.env.CANTON_PARTY_ID,
 });
 
-const fromEnv = loadEnvironmentConfigFromEnv();
-const validation = validateConfig(fromEnv);
-for (const warning of validation.warnings) console.warn(warning);
+const fromEnv = OcpClient.fromEnv({
+  // optional per-call overrides, e.g. factory or productionSafetyChecks
+});
 ```
 
 Available helpers:
 
-* `OcpClient.create(options)` creates a client from an explicit environment config.
-* `OcpClient.forLocalNet(options)` uses cn-quickstart defaults.
-* `OcpClient.forDevNet(options)`, `OcpClient.forTestNet(options)`, and `OcpClient.forMainNet(options)` require explicit hosted ledger URL and OAuth2 credentials.
-* `OcpClient.fromEnv(options)` reads `CANTON_*` variables and accepts per-call overrides.
+* `OcpClient.create(options)` — explicit environment config (e.g. `scratchnet`; no `forScratchNet` helper).
+* `OcpClient.forLocalNet(options)` — cn-quickstart defaults.
+* `OcpClient.forDevNet(options)`, `OcpClient.forTestNet(options)`, `OcpClient.forMainNet(options)` — hosted OAuth2; require explicit API URLs and credentials.
+* `OcpClient.fromEnv(options)` — reads `CANTON_*` variables; optional per-call overrides.
+
+### `fromEnv()` example
+
+```ts
+import { OcpClient } from '@open-captable-protocol/canton';
+
+const ocp = OcpClient.fromEnv({
+  factory: { contractId: '...', templateId: '...' }, // required for localnet / testnet / scratchnet / custom
+  productionSafetyChecks: true,
+});
+```
+
+### Scratchnet
+
+No dedicated `forScratchNet` helper. Pass explicit URLs and auth, plus a factory override:
+
+```ts
+const ocp = OcpClient.create({
+  environment: 'scratchnet',
+  ledgerApiUrl: process.env.CANTON_LEDGER_API_URL!,
+  authUrl: process.env.CANTON_AUTH_URL!,
+  clientId: process.env.CANTON_CLIENT_ID!,
+  clientSecret: process.env.CANTON_CLIENT_SECRET!,
+  factory: { contractId: '...', templateId: '...' },
+});
+```
 
 ## Presets
 
@@ -59,7 +85,20 @@ Available helpers:
 
 `devnet`, `testnet`, and `mainnet` use OAuth2 and require `ledgerApiUrl`, `authUrl`, `clientId`, and `clientSecret`. `validatorApiUrl` is optional, but validator-backed helpers need a validator API client.
 
-`scratchnet` and `custom` do not provide fixed endpoints. Pass explicit API URLs and auth settings, then provide a factory override when the network does not have bundled OCP Factory coordinates.
+`scratchnet` and `custom` do not provide fixed endpoints. Pass explicit API URLs and auth settings.
+
+## Factory Override Scope
+
+Bundled OCP Factory coordinates (`ocp-factory-contract-id.json` in `@fairmint/open-captable-protocol-daml-js`) apply only to **mainnet** and **devnet**.
+
+**testnet**, **scratchnet**, **custom**, and **localnet** require an explicit client-level `factory: { contractId, templateId }` (or per-call `factoryContractId` / `factoryTemplateId` on `authorize()`). Deploy with `createFactory()` when needed. See [[Home#OcpFactory and createFactory (custom networks)]].
+
+## Auto-Detection
+
+When `CANTON_ENVIRONMENT` (or `CANTON_CURRENT_NETWORK`) is omitted:
+
+* If `CANTON_LEDGER_API_URL` is set → `detectEnvironment(ledgerApiUrl)` infers the preset from URL tokens (`devnet`, `testnet`, `mainnet`, `scratchnet` / `scratch`, localhost → `localnet`; otherwise `custom`).
+* If no env vars are set → defaults to the **localnet** preset.
 
 ## Environment Variables
 
@@ -75,7 +114,7 @@ Available helpers:
 * `CANTON_CLIENT_SECRET`
 * `CANTON_SHARED_SECRET`
 * `CANTON_PROVIDER` or `CANTON_CURRENT_PROVIDER`
-* `CANTON_PARTY_ID` or `CANTON_PARTY`
+* `CANTON_PARTY_ID` or `CANTON_PARTY` (`party` is an alias for `partyId` in config objects)
 * `CANTON_USER_ID`
 * `CANTON_MANAGED_PARTIES`
 * `CANTON_AUDIENCE`
@@ -83,6 +122,34 @@ Available helpers:
 * `CANTON_DEBUG`
 
 `CANTON_MANAGED_PARTIES` is comma-separated. `CANTON_DEBUG` accepts `1`, `true`, `yes`, or `on`.
+
+## Client Metadata
+
+Environment helpers set `ocp.environment` (`OcpEnvironment`). Helpers:
+
+* `ocp.isLocalNet()` — `true` only when `environment === 'localnet'`
+* `ocp.isProduction()` — `true` only for **mainnet**
+
+### Production safety checks
+
+`productionSafetyChecks` on `fromEnv()` / `create()` / preset helpers, plus `setProductionSafetyChecks()` and `areProductionSafetyChecksEnabled()`, track intent only today — no enforcement is wired yet.
+
+## Canton Network Mapping
+
+`toCantonNetwork()` maps OCP environments to Canton SDK `network` values when building clients:
+
+* `scratchnet` and `custom` → Canton `network: 'localnet'`
+* All other presets pass through (`localnet`, `devnet`, `testnet`, `mainnet`)
+
+Injected clients with an `environment` label must match the underlying ledger network after this mapping.
+
+## Config API (exported)
+
+From `src/environment.ts` (re-exported at package root):
+
+* `resolveEnvironmentConfig`, `validateConfig`, `loadEnvironmentConfigFromEnv`
+* `detectEnvironment`, `toCantonConfig`, `toCantonNetwork`
+* `ENVIRONMENT_PRESETS`, `createSharedSecretTokenGenerator`
 
 ## Validation Behavior
 
@@ -95,5 +162,3 @@ Important checks:
 * OAuth2 configs require `authUrl`, `clientId`, and `clientSecret`.
 * `shared-secret` auth is not allowed for `mainnet`.
 * Direct string inputs are trimmed before the resolved config is returned.
-* `isProduction()` is true only for `mainnet`.
-* Injected clients with an environment label must match the underlying ledger network.
