@@ -23,7 +23,7 @@ if [ -d wiki/.git ]; then git -C wiki pull; else git clone https://github.com/Fa
 
 ```bash
 npm run fix                                     # ESLint + Prettier auto-fix (REQUIRED before push)
-npm run lint && npx tsc --noEmit && npm test   # Full validation
+npm run lint && npm run typecheck && npm test   # Full validation
 npm run test:integration                        # LocalNet integration tests
 ```
 
@@ -49,8 +49,7 @@ src/
 │   │   │   └── createFactory.ts    # OcpFactory deploy (localnet, staging, custom networks)
 │   │   ├── issuer/
 │   │   │   ├── createIssuer.ts
-│   │   │   ├── getIssuerAsOcf.ts
-│   │   │   └── archiveIssuerByIssuer.ts
+│   │   │   └── getIssuerAsOcf.ts
 │   │   ├── stakeholder/
 │   │   ├── stockClass/
 │   │   └── ...
@@ -100,11 +99,13 @@ test/
 
 ```
 src/functions/OpenCapTable/{entityType}/
-├── {entityType}DataToDaml.ts   # OCF→DAML converter (for batch API)
-├── get{EntityType}AsOcf.ts     # DAML→OCF converter (for reads)
-├── create{EntityType}.ts       # Optional: standalone create function
-└── index.ts                    # Exports all functions
+├── {entityType}DataToDaml.ts   # OCF→DAML converter (batch creates/edits)
+├── get{EntityType}AsOcf.ts     # DAML→OCF converter (reads)
+├── create{EntityType}.ts       # Optional — legacy issuer-scoped commands only (e.g. issuer, stockTransfer)
+└── index.ts
 ```
+
+Most entity folders contain only `*DataToDaml.ts` and `get*AsOcf.ts`; batch `UpdateCapTable` is the primary write path.
 
 ### Dispatcher Files (capTable/)
 
@@ -148,7 +149,7 @@ Methods are grouped under **`OpenCapTable`** and **`context`**. **Company valuat
 
 **`OcpClient.context`** caches **issuer party** and **cap table contract id** only. FeaturedAppRight is **not** stored on context (`setFeaturedAppRight` / `requireFeaturedAppRight` removed in [PR #380](https://github.com/Fairmint/ocp-canton-sdk/pull/380)); pass **`featuredAppRightContractDetails`** on each command or helper that requires that disclosure (often from validator lookup), as in integration tests and `CreateStakeholderParams`-style examples below.
 
-**Observability:** Write operations accept optional command context, logger hooks, and metrics hooks. See [[Observability and Tracing]] for `workflowId`, `commandId`, `submissionId`, and `traceContext` behavior.
+**Observability:** Only optional `commandId` on `capTable.update()` is supported today. See [[Observability and Tracing]].
 
 **Environment configuration:** Use `OcpClient.fromEnv()`, `create()`, or preset helpers (`forLocalNet`, `forDevNet`, `forTestNet`, `forMainNet`) when the SDK should build Canton clients from presets or `CANTON_*` env vars. See [[Environment Configuration]] for `detectEnvironment`, factory requirements, and exported config helpers.
 
@@ -230,35 +231,20 @@ const classification = await ocp.OpenCapTable.capTable.classify(issuerPartyId); 
 
 **Read scope (`readAs`):** Single-contract reads use `getEventsByContractId` and accept optional **`readAs`** on params (e.g. `get*AsOcf`, `extractCantonOcfManifest`). **`getCapTableState`** applies **`readAs: [issuerPartyId]`** when loading the issuer contract’s create event so issuer-scoped visibility works even when the Ledger API user is not the issuer party. Pass **`readAs`** into manifest extraction (and other readers) when your client acts for a different visibility party—same idea as optional **`readAs`** on **`capTable.update`**.
 
-### Internal function pattern
+### Internal converter pattern (batch-first)
 
 ```typescript
-// src/functions/OpenCapTable/stakeholder/createStakeholder.ts
-export interface CreateStakeholderParams {
-  issuerContractId: string;
-  stakeholderData: OcfStakeholder;
-  featuredAppRightContractDetails: DisclosedContract;
-}
-
-export function buildCreateStakeholderCommand(
-  params: CreateStakeholderParams
-): CommandWithDisclosedContracts {
-  const { stakeholderData: d } = params;
-
-  // Validate (fail fast)
+// src/functions/OpenCapTable/stakeholder/stakeholderDataToDaml.ts
+export function stakeholderDataToDaml(d: OcfStakeholder): Fairmint.OpenCapTable.OCF.Stakeholder.OcfStakeholder {
+  validateStakeholderData(d);
   if (!d.id) throw new Error('stakeholder.id is required');
 
-  // Build command with explicit field mapping (NO spread)
-  const choiceArguments = {
-    stakeholder_data: {
-      id: d.id,
-      name: d.name,
-      stakeholder_type: d.stakeholder_type,
-      // ... all fields explicit
-    },
+  return {
+    id: d.id,
+    name: nameToDaml(d.name),
+    stakeholder_type: stakeholderTypeToDaml(d.stakeholder_type),
+    // ... all fields explicit (NO spread)
   };
-
-  return { command, disclosedContracts };
 }
 ```
 
@@ -330,14 +316,12 @@ const amount = typeof data.amount === 'number' ? data.amount.toString() : data.a
 ### Unit Tests (Mock-based)
 
 ```typescript
-// test/createOcf/dynamic.test.ts
-import { setTransactionTreeFixtureData } from '../utils/fixtureHelpers';
-import { validateOcfObject } from '../utils/ocfSchemaValidator';
+// test/createOcf/stockIssuanceReadConversions.test.ts
+import { damlStockIssuanceDataToNative } from '../../src/functions/OpenCapTable/stockIssuance/getStockIssuanceAsOcf';
 
-test('creates issuer with valid OCF output', async () => {
-  setTransactionTreeFixtureData(fixture);
-  const result = await createIssuer(client, params);
-  await validateOcfObject(result.issuer);
+test('returns RSA when issuance_type is OcfStockIssuanceRSA', () => {
+  const result = damlStockIssuanceDataToNative(damlFixture);
+  expect(result.issuance_type).toBe('RSA');
 });
 ```
 
@@ -366,14 +350,15 @@ createIntegrationTestSuite('Issuer operations', (getContext) => {
   test('creates issuer and reads it back as valid OCF', async () => {
     const ctx = getContext(); // Throws if LocalNet not available
 
-    const issuerSetup = await setupTestIssuer(ctx.ocp, {
+    const testSetup = await setupTestIssuer(ctx.ocp, {
       issuerParty: ctx.issuerParty,
-      featuredAppRightContractDetails: ctx.featuredAppRight,
+      systemOperatorParty: ctx.systemOperatorParty,
+      ocpFactoryContractId: ctx.ocpFactoryContractId,
       issuerData: { id: generateTestId('issuer'), legal_name: 'Test Corp' },
     });
 
     const ocfResult = await ctx.ocp.OpenCapTable.issuer.get({
-      contractId: issuerSetup.issuerOcfContractId,
+      contractId: testSetup.issuerOcfContractId,
     });
 
     expect(ocfResult.data.object_type).toBe('ISSUER');

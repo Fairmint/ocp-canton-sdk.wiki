@@ -295,6 +295,8 @@ const date = dateStringToDAMLTime(d.date);
 - **Extract repeated logic into utilities** in `test/integration/utils/`
 - **Use type-safe helpers** like `extractContractIdOrThrow()` instead of inline `as any` casts
 
+**Transaction tree parsing:** Use `extractEventsFromTransaction` or `findCreatedEventByTemplateId` from `@fairmint/canton-node-sdk` for ledger tree responses. OCP's `findCreatedEventsByTemplateId` in `src/utils/transactionHelpers.ts` delegates to `extractEventsFromTransaction` and filters by template identity.
+
 ```typescript
 // ❌ Bad - duplicated, type-unsafe
 const tree = result.transactionTree as any;
