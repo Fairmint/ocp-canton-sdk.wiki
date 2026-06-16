@@ -372,6 +372,18 @@ src/
 - Use exact versions for critical dependencies
 - Document why non-obvious dependencies are needed
 
+### Adding new entity types
+
+1. **Entity folder** — `{entityType}DataToDaml.ts`, `damlToOcf.ts` (or `get{EntityType}AsOcf.ts`), `index.ts` under `src/functions/OpenCapTable/{entityType}/`.
+2. **`ENTITY_REGISTRY` entry** (required) — add to `src/functions/OpenCapTable/capTable/batchTypes.ts`. Include `objectType`, `dataField`, `capTableField`, `batchName`, and flags like `supportsCreate` / `supportsDelete` when applicable. Derived maps (`ENTITY_TAG_MAP`, `ENTITY_DATA_FIELD_MAP`, `ENTITY_OBJECT_TYPE_MAP`, `FIELD_TO_ENTITY_TYPE`, etc.) are built from the registry — do not maintain them separately.
+3. **Dispatchers** — route `ocfToDaml.ts` / `damlToOcf.ts` to the new converters (dispatcher only; no implementations in `capTable/`).
+4. **`OcpClient` read API** — if `getEntityAsOcf` already handles the type via `convertToOcf`, wire `genericEntity('yourType')` on `OpenCapTable`. Use a dedicated `get*AsOcf` wrapper only when the reader needs extra behavior beyond the generic path.
+5. **Tests** — unit fixtures plus integration test under `test/integration/entities/`.
+
+`OCF_METADATA` in `src/utils/ocfMetadata.ts` is a separate, partial registry for transaction helpers — extend it only when those helpers need the new type.
+
+See [[ADR-002-OCF-Entity-Metadata-Registry|ADR-002]] for registry design.
+
 ## License
 
 By contributing, you agree your contributions are licensed under the same terms as the project: **GPL-3.0-only** (see repository `LICENSE`).

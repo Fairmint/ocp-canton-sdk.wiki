@@ -7,6 +7,7 @@ This page indexes Architecture Decision Records for the OCP Canton SDK.
 | ADR | Status | Date | Summary |
 | --- | ------ | ---- | ------- |
 | [ADR-001](./ADR-001-Batch-Cap-Table-Updates) | Accepted | 2026-01-12 | Primary cap-table writes: batch `UpdateCapTable` via fluent builder |
+| [ADR-002](./ADR-002-OCF-Entity-Metadata-Registry) | Accepted | 2026-06-16 | Single `ENTITY_REGISTRY` for batch, read, and state metadata |
 
 ## What is an ADR?
 

@@ -170,10 +170,13 @@ const batch = ocp.OpenCapTable.capTable.update({
   actAs: ['issuerParty'],
   // readAs: ['observerParty'], // optional
   // capTableContractDetails: { templateId: '...' }, // optional; use ledger template id when not the package default
+  // commandId: 'my-deterministic-id', // optional; reuse for idempotent UpdateCapTable retries
 });
 batch.create('stakeholder', stakeholderData);
 await batch.execute();
 ```
+
+**Generic entity reads:** `OcpClient` exposes `get()` for all batch entity types. Recent additions use the shared `getEntityAsOcf` dispatcher: `stockRetraction`, `warrantRetraction`, `convertibleRetraction`, `equityCompensationRetraction`, `equityCompensationRelease`, `equityCompensationRepricing`, `stockPlanReturnToPool`.
 
 ### OcpFactory and `createFactory` (custom networks)
 
@@ -402,8 +405,9 @@ await validateOcfObject({ object_type: 'ISSUER', ... });
 3. Implement operation function
 4. Add `buildXCommand` for batch support
 5. Export from `src/functions/OpenCapTable/{entity}/index.ts`
-6. Add to `OcpClient.ts`
-7. Add test fixture in `test/fixtures/`
+6. Add an `ENTITY_REGISTRY` entry in `src/functions/OpenCapTable/capTable/batchTypes.ts` (derived maps — `ENTITY_TAG_MAP`, `ENTITY_DATA_FIELD_MAP`, etc. — update automatically)
+7. Add to `OcpClient.ts` (dedicated reader or `genericEntity` via `getEntityAsOcf` when converters exist)
+8. Add test fixture in `test/fixtures/`
 
 ## LocalNet (cn-quickstart)
 
@@ -521,10 +525,7 @@ npm publish
 
 ### Stakeholder event wrapper compatibility (`event_data`)
 
-**Fix:** Keep `ENTITY_DATA_FIELD_MAP` canonical and add `ENTITY_DATA_FIELD_FALLBACK_MAP` entries:
-
-- `stakeholderRelationshipChangeEvent` → `event_data`
-- `stakeholderStatusChangeEvent` → `event_data`
+**Fix:** Update the entity's `ENTITY_REGISTRY` entry in `batchTypes.ts` — set `dataField` and optional `dataFieldFallbacks` (e.g. `stakeholderRelationshipChangeEvent` / `stakeholderStatusChangeEvent` use `event_data`). Derived `ENTITY_DATA_FIELD_MAP` and `ENTITY_DATA_FIELD_FALLBACK_MAP` follow from the registry; do not hand-edit those maps.
 
 ### Stock class conversion ratio adjustment normalization
 
@@ -576,4 +577,4 @@ See [[ADRs]] for the ADR index and lifecycle. When adding an ADR, create `ADR-NN
 - Docs site source: [Fairmint/web](https://github.com/Fairmint/web) (`apps/ocp-canton-sdk`)
 - Docs site setup: [[Docs-Site]]
 
-_Last reviewed: 2026-05-06_
+_Last reviewed: 2026-06-16_

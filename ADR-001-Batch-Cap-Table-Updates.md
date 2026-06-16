@@ -26,7 +26,7 @@ The CapTable contract (package line from the pinned `@fairmint/open-captable-pro
 - `edits: OcfEditData[]`
 - `deletes: OcfDeleteData[]` (tagged delete payloads, not bare strings)
 
-`CapTableBatch` fills these arrays using `ENTITY_TAG_MAP` and `convertToDaml()` so callers pass native OCF shapes and entity type keys (e.g. `'stakeholder'`, `'document'`).
+`CapTableBatch` fills these arrays using `ENTITY_TAG_MAP` (derived from `ENTITY_REGISTRY` in `batchTypes.ts`) and `convertToDaml()` so callers pass native OCF shapes and entity type keys (e.g. `'stakeholder'`, `'document'`).
 
 ### Problems motivating this change (pre-batch SDK)
 
@@ -117,7 +117,6 @@ The batch approach applies to writes (create/edit/delete). Reads still query ind
 ### Risks
 
 - Individual choices may still work in current DAML version
-- Need to verify `UpdateCapTable` choice is deployed and working
 
 ## Post-acceptance: CapTable discovery (package line)
 
@@ -131,7 +130,13 @@ In **v0.4.0**, non-OCP helpers (CantonPayments, PaymentStreams, CouponMinter) we
 
 Issuer setup on a **custom** ledger (no mainnet/devnet factory in `ocp-factory-contract-id.json`) uses a separate public helper, **`createFactory`**, to deploy **`OcpFactory`** before `AuthorizeIssuer` — not part of batch `UpdateCapTable`; see [[Home]] and [PR #382](https://github.com/Fairmint/ocp-canton-sdk/pull/382).
 
+## Post-acceptance: Idempotent retries (`commandId`)
+
+`capTable.update()` and `CapTableBatch` accept an optional **`commandId`**. Pass a stable value to retry the same `UpdateCapTable` submission without double-applying when the ledger supports command deduplication. If omitted, the SDK generates one per `build()` / `execute()`.
+
 ## Open Questions
+
+These remain open for future ADR or issue tracking:
 
 1. Should we support mixing operations across multiple cap tables in one call?
 2. How should we handle partial failures within a batch?
