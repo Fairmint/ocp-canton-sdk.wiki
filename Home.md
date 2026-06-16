@@ -147,7 +147,7 @@ Methods are grouped under **`OpenCapTable`** and **`context`**. **Company valuat
 
 **`OcpClient.context`** caches **issuer party** and **cap table contract id** only. FeaturedAppRight is **not** stored on context (`setFeaturedAppRight` / `requireFeaturedAppRight` removed in [PR #380](https://github.com/Fairmint/ocp-canton-sdk/pull/380)); pass **`featuredAppRightContractDetails`** on each command or helper that requires that disclosure (often from validator lookup), as in integration tests and `CreateStakeholderParams`-style examples below.
 
-**Observability:** Write operations accept optional command context, logger hooks, and metrics hooks. See [[Observability and Tracing]] for `workflowId`, `commandId`, `submissionId`, and log-only `traceContext` behavior.
+**Observability:** Write operations accept optional command context, logger hooks, and metrics hooks. See [[Observability and Tracing]] for `workflowId`, `commandId`, `submissionId`, and `traceContext` behavior.
 
 **Environment configuration:** Use the LocalNet, DevNet, TestNet, MainNet, or env-var helpers when you want the SDK to create Canton clients. See [[Environment Configuration]].
 

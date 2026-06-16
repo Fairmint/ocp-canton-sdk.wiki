@@ -23,9 +23,9 @@ Supported context fields:
 - `workflowId`: business process identifier persisted by Canton on submitted commands.
 - `commandId`: command identifier used for diagnostics and ledger command deduplication.
 - `submissionId`: submission identifier used for retry tracking through completions.
-- `traceContext`: `{ traceId, spanId }` included in SDK log context.
+- `traceContext`: distributed tracing metadata forwarded to Canton command submissions and included in SDK log context.
 
-`workflowId`, `commandId`, and `submissionId` are forwarded to Canton command submissions when present. `traceContext` is intentionally log-only for now because the current `@fairmint/canton-node-sdk` submit-and-wait schema does not expose a submit-level trace context field.
+`workflowId`, `commandId`, `submissionId`, and `traceContext` are forwarded to Canton command submissions when present. Trace-context forwarding requires `@fairmint/canton-node-sdk` with submit-and-wait `traceContext` support.
 
 ## Logger hooks
 
