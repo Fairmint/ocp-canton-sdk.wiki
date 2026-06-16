@@ -1,7 +1,7 @@
 # ADR-002: OCF Entity Metadata Registry
 
-**Status**: Accepted  
-**Date**: 2026-06-16  
+**Status**: Accepted
+**Date**: 2026-06-16
 **Authors**: OCP SDK maintainers
 
 ## Context

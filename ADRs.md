@@ -38,9 +38,9 @@ An Architecture Decision Record (ADR) documents a significant architectural deci
 ```markdown
 # ADR-NNN: Title
 
-**Status**: Proposed  
-**Date**: YYYY-MM-DD  
-**Authors**: Name  
+**Status**: Proposed
+**Date**: YYYY-MM-DD
+**Authors**: Name
 **Reviewers**: @reviewer
 
 ## Context
@@ -65,3 +65,5 @@ An Architecture Decision Record (ADR) documents a significant architectural deci
 
 - [Related links]
 ```
+
+_Last reviewed: 2026-06-16_

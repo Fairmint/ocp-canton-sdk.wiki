@@ -102,7 +102,7 @@ Read paths and manual `CapTableBatch.build()` (submit outside the SDK) do not in
 
 ## Peer dependency
 
-`traceContext` requires **`@fairmint/canton-node-sdk` ≥ 0.0.207** (see `package.json` `peerDependencies`).
+`traceContext` requires **`@fairmint/canton-node-sdk` ≥ 0.0.208** (see `package.json` `peerDependencies`).
 
 ## Examples
 

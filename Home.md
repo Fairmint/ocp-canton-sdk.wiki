@@ -2,6 +2,8 @@
 
 > High-level TypeScript SDK for Open Cap Table Protocol contracts on Canton Network.
 
+**Current release:** `@open-captable-protocol/canton` **0.5.0** (see `package.json`).
+
 The repository **README** is contributor-focused (implementation guidance for maintainers and AI
 assistants). Use this wiki for consumer-facing links, architecture, and workflows.
 
@@ -22,9 +24,9 @@ if [ -d wiki/.git ]; then git -C wiki pull; else git clone https://github.com/Fa
 ## Quick Commands
 
 ```bash
-npm run fix                                     # ESLint + Prettier auto-fix (REQUIRED before push)
-npm run lint && npm run typecheck && npm test   # Full validation
-npm run test:integration                        # LocalNet integration tests
+npm run fix                   # ESLint + Prettier auto-fix (REQUIRED before push)
+npm run test:ci               # Unit tests + typecheck (CI parity)
+npm run test:integration      # LocalNet integration tests (when ledger/DAML changes apply)
 ```
 
 ## Architecture
@@ -346,6 +348,7 @@ npm run test:integration
 // test/integration/entities/issuer.integration.test.ts
 import { createIntegrationTestSuite } from '../setup';
 import { generateTestId, setupTestIssuer } from '../utils';
+import { validateOcfObject } from '../../utils/ocfSchemaValidator';
 
 createIntegrationTestSuite('Issuer operations', (getContext) => {
   test('creates issuer and reads it back as valid OCF', async () => {

@@ -319,17 +319,12 @@ const contractId = extractContractIdOrThrow(result, 'MyTemplate');
 **All of the following checks must pass before opening a PR:**
 
 ```bash
-npm run typecheck   # TypeScript type checking (REQUIRED)
-npm run lint        # Check for linting errors
-npm run lint:fix    # Auto-fix linting errors
-npm run format      # Check formatting
-npm run format:fix  # Auto-format code
-npm run fix         # Fix both linting and formatting
-npm test           # Run all tests
+npm run fix                   # ESLint + Prettier auto-fix (REQUIRED)
+npm run test:ci               # Unit tests + typecheck (CI parity)
+npm run test:integration      # LocalNet integration tests (when ledger/DAML changes apply)
 ```
 
-⚠️ **Important:** Always run `npm run typecheck` before opening a PR. This catches type errors that
-the IDE may not show and ensures compatibility with all TypeScript configurations.
+`npm run test:ci` runs `typecheck` before Jest (same as CI). Run integration tests when your change touches DAML contracts, converters, or LocalNet harness code.
 
 The CI pipeline will fail if any of these checks do not pass.
 

@@ -1,8 +1,8 @@
 # ADR-001: Batch Cap Table Updates API
 
-**Status**: Accepted  
-**Date**: 2026-01-12  
-**Authors**: OCP SDK maintainers  
+**Status**: Accepted
+**Date**: 2026-01-12
+**Authors**: OCP SDK maintainers
 **Reviewers**: @HardlyDifficult
 
 This ADR is **accepted** and **implemented** in the shipped SDK: `OcpClient.OpenCapTable.capTable.update()` returns `CapTableBatch` with `create` / `edit` / `delete` / `execute` (and `build()` for manual submission).
