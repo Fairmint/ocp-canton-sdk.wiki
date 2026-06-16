@@ -149,7 +149,7 @@ Methods are grouped under **`OpenCapTable`** and **`context`**. **Company valuat
 
 **`OcpClient.context`** caches **issuer party** and **cap table contract id** only. FeaturedAppRight is **not** stored on context (`setFeaturedAppRight` / `requireFeaturedAppRight` removed in [PR #380](https://github.com/Fairmint/ocp-canton-sdk/pull/380)); pass **`featuredAppRightContractDetails`** on each command or helper that requires that disclosure (often from validator lookup), as in integration tests and `CreateStakeholderParams`-style examples below.
 
-**Observability:** Only optional `commandId` on `capTable.update()` is supported today. See [[Observability and Tracing]].
+**Observability:** Optional `logger`, `metrics`, `defaultContext`, and per-call `context` on OCP writes (plus `commandId` on `capTable.update()`). Configure via `new OcpClient({ ledger, logger, metrics, defaultContext })`; environment helpers (`fromEnv`, `forLocalNet`, etc.) do not forward these options yet. See [[Observability and Tracing]].
 
 **Environment configuration:** Use `OcpClient.fromEnv()`, `create()`, or preset helpers (`forLocalNet`, `forDevNet`, `forTestNet`, `forMainNet`) when the SDK should build Canton clients from presets or `CANTON_*` env vars. See [[Environment Configuration]] for `detectEnvironment`, factory requirements, and exported config helpers.
 
@@ -161,6 +161,7 @@ import { OcpClient } from '@open-captable-protocol/canton';
 
 const canton = new Canton({ network: 'localnet' });
 const ocp = new OcpClient({ ledger: canton.ledger, validator: canton.validator });
+// Optional: logger, metrics, defaultContext — see [[Observability and Tracing]]
 
 // Custom / localnet factory (optional): new OcpClient({ ledger, factory: { contractId, templateId } })
 // Deploy first with createFactory(ledger, { systemOperator }) if the network has no bundled factory.

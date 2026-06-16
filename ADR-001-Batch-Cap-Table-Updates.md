@@ -132,7 +132,11 @@ Issuer setup on a **custom** ledger (no mainnet/devnet factory in `ocp-factory-c
 
 ## Post-acceptance: Idempotent retries (`commandId`)
 
-`capTable.update()` and `CapTableBatch` accept an optional **`commandId`**. Pass a stable value to retry the same `UpdateCapTable` submission without double-applying when the ledger supports command deduplication. If omitted, the SDK generates one per `build()` / `execute()`.
+`capTable.update()` and `CapTableBatch` accept an optional **`commandId`**. Pass a stable value to retry the same `UpdateCapTable` submission without double-applying when the ledger supports command deduplication. If omitted, the SDK generates one per `build()` / `execute()`. Batch `commandId` takes precedence over `context.commandId` and `defaultContext.commandId`.
+
+## Post-acceptance: Write observability ([PR #389](https://github.com/Fairmint/ocp-canton-sdk/pull/389))
+
+Broader hooks (`SdkLogger`, `SdkMetrics`, `CommandContext` with `workflowId` / `submissionId` / `traceContext`) now wrap batch `execute()` and other OCP writes via `submitObservedTransactionTree`. Client-level config and per-call `context` are documented on [[Observability-and-Tracing|Observability and Tracing]].
 
 ## Open Questions
 
