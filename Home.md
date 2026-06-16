@@ -74,17 +74,22 @@ test/
 │   ├── setup/              # Test harness and factories
 │   │   ├── integrationTestHarness.ts  # Shared context, client init
 │   │   ├── entityTestFactory.ts       # Generic test patterns
+│   │   ├── contractDeployment.ts      # Factory deploy, issuer auth
 │   │   └── index.ts
 │   ├── entities/           # Per-entity test files
 │   │   ├── issuer.integration.test.ts
-│   │   ├── stakeholder.integration.test.ts
-│   │   ├── stockClass.integration.test.ts        # Complete example
-│   │   ├── stockClassAuthorizedSharesAdjustment.integration.test.ts
-│   │   └── ...
+│   │   ├── capTableBatch.integration.test.ts
+│   │   ├── stockClassAdjustments.integration.test.ts
+│   │   └── ...             # acceptance, exercise, transfer, etc.
 │   ├── workflows/          # Multi-entity workflow tests
-│   │   └── capTableWorkflow.integration.test.ts
-│   ├── utils/              # Test data factories
-│   │   └── setupTestData.ts
+│   │   ├── capTableWorkflow.integration.test.ts
+│   │   └── batchOperations.integration.test.ts
+│   ├── production/         # Production fixture roundtrip tests
+│   │   └── productionDataRoundtrip.integration.test.ts
+│   ├── utils/              # Test data factories and helpers
+│   │   ├── setupTestData.ts
+│   │   ├── transactionHelpers.ts
+│   │   └── index.ts
 │   └── quickstart.smoke.test.ts
 ├── mocks/                  # Mock implementations
 └── utils/                  # Shared test utilities
@@ -310,11 +315,13 @@ const amount = typeof data.amount === 'number' ? data.amount.toString() : data.a
 
 ## Testing Strategy
 
-| Test Type         | Command                    | Purpose                                      |
-| ----------------- | -------------------------- | -------------------------------------------- |
-| Unit tests        | `npm test`                 | Mock-based tests for conversions, validation |
-| Integration tests | `npm run test:integration` | LocalNet tests validating DAML contracts     |
-| Type checking     | `npm run typecheck`        | TypeScript compilation checks                |
+| Test Type         | Command                         | Purpose                                      |
+| ----------------- | ------------------------------- | -------------------------------------------- |
+| Unit tests        | `npm test`                      | Mock-based tests for conversions, validation |
+| Unit tests (CI)   | `npm run test:ci`               | Typecheck + Jest in-band (`.github/workflows/ci.yml`) |
+| Integration tests | `npm run test:integration`      | LocalNet tests validating DAML contracts     |
+| Integration (CI)  | `npm run test:integration:ci`   | Same suite, in-band (used by `localnet:test`) |
+| Type checking     | `npm run typecheck`             | TypeScript compilation checks                |
 
 ### Unit Tests (Mock-based)
 
@@ -328,6 +335,15 @@ test('returns RSA when issuance_type is OcfStockIssuanceRSA', () => {
 });
 ```
 
+### CI integration testing
+
+| Workflow | Scope |
+| -------- | ----- |
+| **`ci.yml`** | Lint, build, `npm run test:ci` (unit tests only) |
+| **`test-ocp-quickstart.yml`** | CN-Quickstart LocalNet: `npm run localnet:smoke` then `localnet:test` → `test:integration:ci` |
+
+Run integration tests locally when your change touches DAML contracts, converters, or the LocalNet harness.
+
 ### Integration Tests (LocalNet)
 
 Integration tests run against a real Canton LocalNet environment. They catch issues that mocks miss:
@@ -340,7 +356,12 @@ Integration tests run against a real Canton LocalNet environment. They catch iss
 ```bash
 # Start LocalNet (cn-quickstart) first
 npm run test:integration
+# or: npm run localnet:test  # smoke + test:integration:ci
 ```
+
+**Prerequisite chain:** Transaction tests must create real ledger entities before posting dependent events. Use helpers from `test/integration/utils/setupTestData.ts` — e.g. `setupStockSecurity`, `setupWarrantSecurity`, then `getCapTableDetails` for fresh `capTableContractDetails` after each batch.
+
+**Production roundtrip:** `test/integration/production/productionDataRoundtrip.integration.test.ts` replays production-shaped fixtures end-to-end on LocalNet.
 
 **Integration test pattern (using harness):**
 
@@ -376,7 +397,7 @@ createIntegrationTestSuite('Issuer operations', (getContext) => {
 1. Create `test/integration/entities/{entity}.integration.test.ts`
 2. Use `createIntegrationTestSuite()` for automatic harness setup
 3. Add data factory in `test/integration/utils/setupTestData.ts` if needed
-4. Reference `stockClass.integration.test.ts` as the complete example
+4. Reference `issuer.integration.test.ts` or `capTableBatch.integration.test.ts` as examples
 
 ### OCF Schema Validation
 
@@ -444,8 +465,8 @@ The Open Cap Table **DAR path** is resolved from the pinned **`@fairmint/open-ca
 **Pre-push checklist:**
 
 1. `npm run fix` — Format and lint
-2. `npm run test:ci` — Unit tests
-3. `npm run test:integration` — Integration tests (requires LocalNet)
+2. `npm run test:ci` — Unit tests + typecheck (CI parity)
+3. `npm run test:integration` — LocalNet integration tests (when ledger/DAML/converters change)
 
 ### DAML Upgrade Testing
 
@@ -466,7 +487,7 @@ Releases run from **`.github/workflows/publish.yml`** on pushes to `main` or **`
 1. **PR → merge to `main`** (with review as usual).
 2. **Publish workflow:** installs deps, initializes the OCF submodule, **`npm run build`**, **`npm run prepare-release`** (patch bump + changelog unless you already set minor/major in `package.json`), then **`npm publish`**.
 3. **npm Trusted Publishing (OIDC):** the job sets **`id-token: write`**, uses Node **22.14**, and upgrades to **npm 11.10.0** (per workflow comments). It does **not** set **`NODE_AUTH_TOKEN`**. With [Trusted Publisher](https://docs.npmjs.com/trusted-publishers) configured for this repo on npmjs.org, **no long-lived `NPM_TOKEN` secret** is needed for that workflow.
-4. **Tag:** creates and pushes **`v<version>`** from `package.json`.
+4. **Tag:** creates and pushes `v{version}` (e.g. `v0.5.0`) from `package.json`.
 
 Public documentation is published from the **[Fairmint/web](https://github.com/Fairmint/web)** monorepo (`apps/ocp-canton-sdk`); this repository's npm publish workflow no longer runs TypeDoc or deploys GitHub Pages.
 

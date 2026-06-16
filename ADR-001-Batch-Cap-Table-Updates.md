@@ -94,7 +94,7 @@ The batch approach applies to writes (create/edit/delete). Reads still query ind
 | ----- | ------ | ------ |
 | 1 | Batch API (`CapTableBatch`, types, tests) | **Done** |
 | 2 | Extend batch unions / converters for any remaining OCF types | Ongoing as DAML + SDK evolve |
-| 3 | Integration tests, docs, `OcpClient` surface | **Done** for batch + cap-table state (`classify`, `getState`) + `archive`; full multi-entity integration coverage still grows with the test suite |
+| 3 | Integration tests, docs, `OcpClient` surface | **Done** for batch + cap-table state (`classify`, `getState`) + `archive`; entity/workflow suites plus `production/productionDataRoundtrip.integration.test.ts` cover multi-entity batch paths on LocalNet |
 
 **Note:** `archiveFullCapTable` / `getSystemOperatorPartyId` are library exports for explorer/CLI; they are not duplicated on `OcpClient`.
 

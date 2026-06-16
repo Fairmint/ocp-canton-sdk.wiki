@@ -324,7 +324,9 @@ npm run test:ci               # Unit tests + typecheck (CI parity)
 npm run test:integration      # LocalNet integration tests (when ledger/DAML changes apply)
 ```
 
-`npm run test:ci` runs `typecheck` before Jest (same as CI). Run integration tests when your change touches DAML contracts, converters, or LocalNet harness code.
+`npm run test:ci` runs `typecheck` before Jest (same as CI). Run integration tests when your change touches DAML contracts, converters, or LocalNet harness code. CI runs integration tests separately in **`test-ocp-quickstart.yml`** (`localnet:smoke` + `localnet:test`).
+
+**Integration prerequisite chain:** Transaction tests create real ledger entities before posting dependent events. Use `setupStockSecurity`, `setupWarrantSecurity`, `getCapTableDetails`, etc. from `test/integration/utils/setupTestData.ts` — see `issuer.integration.test.ts` or `capTableBatch.integration.test.ts`.
 
 The CI pipeline will fail if any of these checks do not pass.
 
