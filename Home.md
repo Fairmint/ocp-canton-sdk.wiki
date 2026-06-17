@@ -327,7 +327,7 @@ const amount = typeof data.amount === 'number' ? data.amount.toString() : data.a
 9. **Pinned dependencies** — ALWAYS use exact versions without `^` or `~`
    - ✅ Correct: `"jsonwebtoken": "9.0.3"`
    - ❌ Wrong: `"jsonwebtoken": "^9.0.3"` or `"~9.0.3"`
-   - peerDependencies should use ranges (e.g. `">=0.2.160 <0.3.0"`, match `package.json`)
+   - peerDependencies should use ranges (e.g. `">=0.3.3 <0.4.0"`, match `package.json`)
 10. **DRY code** — Extract duplicated logic into reusable helpers
 
 ## Testing Strategy
@@ -477,7 +477,7 @@ The Open Cap Table **DAR path** is resolved from the pinned **`@fairmint/open-ca
 - This repo wraps it in **`resolveOpenCapTableDarForOcpSdkRepo()`** (`scripts/lib/resolveOpenCapTableDarForOcpSdkRepo.ts`), used by **`test/integration/setup/contractDeployment.ts`** and **`scripts/quickstart/deployContracts.ts`**.
 - **CI** uses **`check-pinned-deps`** (see **`.github/workflows/ci.yml`**) so exact versions in `package.json` (including **`@fairmint/open-captable-protocol-daml-js`**) stay pinned; align upgrades with **`peerDependencies`** and release notes.
 - The package **root** export is browser-safe (no `fs`); DAR path resolution lives on the **`openCapTableDarPath`** subpath (`resolveOpenCapTableDarPath`).
-- Keep **`@fairmint/open-captable-protocol-daml-js`** at or above the **`peerDependencies`** floor in `package.json` (currently **≥ 0.2.160**). If resolution fails, install or upgrade the npm package or build the DAR from **`open-captable-protocol-daml`** as the error message describes.
+- Keep **`@fairmint/open-captable-protocol-daml-js`** at or above the **`peerDependencies`** floor in `package.json` (currently **≥ 0.3.3**). If resolution fails, install or upgrade the npm package or build the DAR from **`open-captable-protocol-daml`** as the error message describes.
 
 **Pre-push checklist:**
 
@@ -487,13 +487,14 @@ The Open Cap Table **DAR path** is resolved from the pinned **`@fairmint/open-ca
 
 ### DAML Upgrade Testing
 
-When upgrading `@fairmint/open-captable-protocol-daml-js`:
+When upgrading `@fairmint/open-captable-protocol-daml-js` (peer range **`>=0.3.3 <0.4.0`**, OpenCapTable **0.3.x** line):
 
-1. Check release notes for breaking changes in field types
-2. Run `npm run test:integration` (not just unit tests)
-3. Verify OCF-to-DAML converters encode union types correctly
-4. **DAR path:** LocalNet deploy and integration setup use `openCapTableDarPath` / `resolveOpenCapTableDarPath()` from the package (via `resolveOpenCapTableDarForOcpSdkRepo` here). You do not update versioned paths under `node_modules` in this repo.
-5. **0.2.147+** — the package no longer applies a postinstall patch; `npm ci` / `npm install` is sufficient
+1. **Peer alignment** — Consumers must install daml-js **≥ 0.3.3**; **0.2.x** peers are no longer accepted ([PR #395](https://github.com/Fairmint/ocp-canton-sdk/pull/395)).
+2. Check release notes for breaking changes in field types or template IDs on the new package line.
+3. Run `npm run test:integration` (not just unit tests).
+4. Verify OCF-to-DAML converters encode union types correctly.
+5. **DAR path:** LocalNet deploy and integration setup use `openCapTableDarPath` / `resolveOpenCapTableDarPath()` from the package (via `resolveOpenCapTableDarForOcpSdkRepo` here). You do not update versioned paths under `node_modules` in this repo.
+6. `npm ci` / `npm install` is sufficient — no postinstall patch.
 
 ## NPM Publishing
 
@@ -609,4 +610,4 @@ See [[ADRs]] for the ADR index and lifecycle. When adding an ADR, create `ADR-NN
 - Docs site source: [Fairmint/web](https://github.com/Fairmint/web) (`apps/ocp-canton-sdk`)
 - Docs site setup: [[Docs-Site]]
 
-_Last reviewed: 2026-06-16_
+_Last reviewed: 2026-06-17_

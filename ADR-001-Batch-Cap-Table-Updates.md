@@ -138,6 +138,10 @@ Issuer setup on a **custom** ledger (no mainnet/devnet factory in `ocp-factory-c
 
 Broader hooks (`SdkLogger`, `SdkMetrics`, `CommandContext` with `workflowId` / `submissionId` / `traceContext`) now wrap batch `execute()` and other OCP writes via `submitObservedTransactionTree`. Client-level config and per-call `context` are documented on [[Observability-and-Tracing|Observability and Tracing]].
 
+## Post-acceptance: daml-js 0.3.x alignment ([PR #395](https://github.com/Fairmint/ocp-canton-sdk/pull/395))
+
+The pinned `@fairmint/open-captable-protocol-daml-js` peer range is now **≥ 0.3.3 < 0.4.0** (OpenCapTable **0.3.x** package line). The batch `UpdateCapTable` API and ADR design are unchanged; follow [[Home#daml-upgrade-testing|DAML Upgrade Testing]] when bumping daml-js.
+
 ## Open Questions
 
 These remain open for future ADR or issue tracking:
