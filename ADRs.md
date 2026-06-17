@@ -66,4 +66,4 @@ An Architecture Decision Record (ADR) documents a significant architectural deci
 - [Related links]
 ```
 
-_Last reviewed: 2026-06-16_
+_Last reviewed: 2026-06-17_

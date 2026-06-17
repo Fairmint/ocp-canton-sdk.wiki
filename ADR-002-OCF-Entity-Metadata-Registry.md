@@ -36,12 +36,15 @@ Each entry (`OcfEntityRegistryEntry`) defines:
 - `ENTITY_DATA_FIELD_MAP`
 - `ENTITY_DATA_FIELD_FALLBACK_MAP`
 - `ENTITY_OBJECT_TYPE_MAP`
-- `OCF_OBJECT_TYPE_TO_ENTITY_TYPE`
 - `FIELD_TO_ENTITY_TYPE`
 - `SECURITY_ID_FIELD_TO_ENTITY_TYPE`
 
+**Read routing map** (maintain alongside `ENTITY_REGISTRY`):
+
+- `OCF_OBJECT_TYPE_TO_ENTITY_TYPE` — inverse of `ENTITY_OBJECT_TYPE_MAP` for types with first-class readers; excludes `planSecurity*` aliases. Unit test enforces parity with `ENTITY_REGISTRY`.
+
 `damlToOcf.ts` and `getCapTableState.ts` import/re-export from `batchTypes.ts`. `SupportedOcfReadType` is an alias of `OcfEntityType`.
-`OcpClient.OpenCapTable.getByObjectType()` uses `OCF_OBJECT_TYPE_TO_ENTITY_TYPE` to route an OCF `object_type` plus contract id to the matching typed reader.
+`OcpClient.OpenCapTable.getByObjectType()` uses `OCF_OBJECT_TYPE_TO_ENTITY_TYPE` to route an OCF `object_type` plus contract id to the matching typed `.get()` reader. Unsupported types throw `OcpValidationError` with `UNKNOWN_ENUM_VALUE`.
 
 **Legacy `OCF_METADATA`** (`src/utils/ocfMetadata.ts`) remains separate — a partial registry (template IDs, OCF id paths) for transaction helpers only. It is not auto-derived from `ENTITY_REGISTRY`.
 
@@ -62,4 +65,7 @@ Each entry (`OcfEntityRegistryEntry`) defines:
 
 - [[ADR-001-Batch-Cap-Table-Updates|ADR-001]] — batch `UpdateCapTable` API
 - [PR #388](https://github.com/Fairmint/ocp-canton-sdk/pull/388) — refactor implementation
+- [PR #396](https://github.com/Fairmint/ocp-canton-sdk/pull/396) — `getByObjectType()` read helper
 - `src/functions/OpenCapTable/capTable/batchTypes.ts` — registry source
+
+_Last reviewed: 2026-06-17_

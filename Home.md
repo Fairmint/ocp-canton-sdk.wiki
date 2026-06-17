@@ -156,9 +156,9 @@ Methods are grouped under **`OpenCapTable`** and **`context`**. **Company valuat
 
 **`OcpClient.context`** caches **issuer party** and **cap table contract id** only. FeaturedAppRight is **not** stored on context (`setFeaturedAppRight` / `requireFeaturedAppRight` removed in [PR #380](https://github.com/Fairmint/ocp-canton-sdk/pull/380)); pass **`featuredAppRightContractDetails`** on each command or helper that requires that disclosure (often from validator lookup), as in integration tests and `CreateStakeholderParams`-style examples below.
 
-**Observability:** Optional `logger`, `metrics`, `defaultContext`, and per-call `context` on OCP writes (plus `commandId` on `capTable.update()`). Configure via `new OcpClient({ ledger, logger, metrics, defaultContext })`; environment helpers (`fromEnv`, `forLocalNet`, etc.) do not forward these options yet. See [[Observability and Tracing]].
+**Observability:** Optional `logger`, `metrics`, `defaultContext`, and per-call `context` on OCP writes (plus `commandId` on `capTable.update()`). Configure via `new OcpClient({ ledger, logger, metrics, defaultContext })`; environment helpers (`fromEnv`, `forLocalNet`, etc.) do not forward these options yet. See [[Observability-and-Tracing|Observability and Tracing]].
 
-**Environment configuration:** Use `OcpClient.fromEnv()`, `create()`, or preset helpers (`forLocalNet`, `forDevNet`, `forTestNet`, `forMainNet`) when the SDK should build Canton clients from presets or `CANTON_*` env vars. See [[Environment Configuration]] for `detectEnvironment`, factory requirements, and exported config helpers.
+**Environment configuration:** Use `OcpClient.fromEnv()`, `create()`, or preset helpers (`forLocalNet`, `forDevNet`, `forTestNet`, `forMainNet`) when the SDK should build Canton clients from presets or `CANTON_*` env vars. See [[Environment-Configuration|Environment Configuration]] for `detectEnvironment`, factory requirements, and exported config helpers.
 
 Payment-stream, coupon-minter, and similar validator-backed flows are not part of this package (removed in v0.4.0); pass **`validator`** when your integration needs them. Use **`createBatch`** for custom `TransactionBatch` composition; for cap-table updates prefer **`OpenCapTable.capTable.update`**. See **`OcpClient`** in source and **`dist/index.d.ts`** for the full surface.
 
@@ -168,7 +168,7 @@ import { OcpClient } from '@open-captable-protocol/canton';
 
 const canton = new Canton({ network: 'localnet' });
 const ocp = new OcpClient({ ledger: canton.ledger, validator: canton.validator });
-// Optional: logger, metrics, defaultContext — see [[Observability and Tracing]]
+// Optional: logger, metrics, defaultContext — see [[Observability-and-Tracing|Observability and Tracing]]
 
 // Custom / localnet factory (optional): new OcpClient({ ledger, factory: { contractId, templateId } })
 // Deploy first with createFactory(ledger, { systemOperator }) if the network has no bundled factory.
@@ -192,7 +192,7 @@ await batch.execute();
 
 **Generic entity reads:** `OcpClient` exposes `get()` for all batch entity types. Recent additions use the shared `getEntityAsOcf` dispatcher: `stockRetraction`, `warrantRetraction`, `convertibleRetraction`, `equityCompensationRetraction`, `equityCompensationRelease`, `equityCompensationRepricing`, `stockPlanReturnToPool`.
 
-**Read by OCF `object_type`:** Use `OpenCapTable.getByObjectType()` when script logic already has an OCF discriminant and a contract id. The SDK owns the canonical `object_type` -> entity reader mapping, so callers do not need a local switch statement or casts.
+**Read by OCF `object_type`:** `OpenCapTable.getByObjectType({ objectType, contractId, readAs? })` delegates to the matching entity `.get()` reader via `OCF_OBJECT_TYPE_TO_ENTITY_TYPE`. Unsupported types throw `OcpValidationError` with `UNKNOWN_ENUM_VALUE`. Helpers: `mapOcfObjectTypeToEntityType()`, `isOcfReadableObjectType()`, types `OcfReadableObjectType` / `OcfOutputForObjectType<T>`.
 
 ```typescript
 import { OCF_OBJECT_TYPE_TO_ENTITY_TYPE, type OcfReadableObjectType } from '@open-captable-protocol/canton';
@@ -438,8 +438,9 @@ await validateOcfObject({ object_type: 'ISSUER', ... });
 4. Add `buildXCommand` for batch support
 5. Export from `src/functions/OpenCapTable/{entity}/index.ts`
 6. Add an `ENTITY_REGISTRY` entry in `src/functions/OpenCapTable/capTable/batchTypes.ts` (derived maps — `ENTITY_TAG_MAP`, `ENTITY_DATA_FIELD_MAP`, etc. — update automatically)
-7. Add to `OcpClient.ts` (dedicated reader or `genericEntity` via `getEntityAsOcf` when converters exist)
-8. Add test fixture in `test/fixtures/`
+7. Add `[objectType]: '{entityType}'` to `OCF_OBJECT_TYPE_TO_ENTITY_TYPE` in the same file (must mirror `ENTITY_REGISTRY`; skip `planSecurity*` aliases). Unit test validates sync.
+8. Add to `OcpClient.ts` (dedicated reader or `genericEntity` via `getEntityAsOcf` when converters exist)
+9. Add test fixture in `test/fixtures/`
 
 ## LocalNet (cn-quickstart)
 

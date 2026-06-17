@@ -17,3 +17,5 @@ Public documentation for this package is published from the **Fairmint web** mon
 The npm publish workflow in this repository **does not** generate or deploy documentation. Build and release the public site from **[Fairmint/web](https://github.com/Fairmint/web)**.
 
 **History:** This repo used to ship API reference via TypeDoc to GitHub Pages; that pipeline was removed in [PR #367](https://github.com/Fairmint/ocp-canton-sdk/pull/367) in favor of the unified Astro docs app above.
+
+_Last reviewed: 2026-06-17_

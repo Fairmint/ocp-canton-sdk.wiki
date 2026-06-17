@@ -373,11 +373,12 @@ src/
 
 ### Adding new entity types
 
-1. **Entity folder** — `{entityType}DataToDaml.ts`, `damlToOcf.ts` (or `get{EntityType}AsOcf.ts`), `index.ts` under `src/functions/OpenCapTable/{entityType}/`.
+1. **Entity folder** — `{entityType}DataToDaml.ts`, `get{EntityType}AsOcf.ts`, `index.ts` under `src/functions/OpenCapTable/{entityType}/`.
 2. **`ENTITY_REGISTRY` entry** (required) — add to `src/functions/OpenCapTable/capTable/batchTypes.ts`. Include `objectType`, `dataField`, `capTableField`, `batchName`, and flags like `supportsCreate` / `supportsDelete` when applicable. Derived maps (`ENTITY_TAG_MAP`, `ENTITY_DATA_FIELD_MAP`, `ENTITY_OBJECT_TYPE_MAP`, `FIELD_TO_ENTITY_TYPE`, etc.) are built from the registry — do not maintain them separately.
-3. **Dispatchers** — route `ocfToDaml.ts` / `damlToOcf.ts` to the new converters (dispatcher only; no implementations in `capTable/`).
-4. **`OcpClient` read API** — if `getEntityAsOcf` already handles the type via `convertToOcf`, wire `genericEntity('yourType')` on `OpenCapTable`. Use a dedicated `get*AsOcf` wrapper only when the reader needs extra behavior beyond the generic path.
-5. **Tests** — unit fixtures plus integration test under `test/integration/entities/`.
+3. **`OCF_OBJECT_TYPE_TO_ENTITY_TYPE`** — add `[objectType]: '{entityType}'` in the same file (must mirror `ENTITY_REGISTRY`; skip `planSecurity*` aliases). Enables `OpenCapTable.getByObjectType()`.
+4. **Dispatchers** — route `capTable/ocfToDaml.ts` and read dispatch to the new converters (dispatcher only; no implementations in `capTable/`).
+5. **`OcpClient` read API** — if `getEntityAsOcf` already handles the type via `convertToOcf`, wire `genericEntity('yourType')` on `OpenCapTable`. Use a dedicated `get*AsOcf` wrapper only when the reader needs extra behavior beyond the generic path.
+6. **Tests** — unit fixtures plus integration test under `test/integration/entities/`.
 
 `OCF_METADATA` in `src/utils/ocfMetadata.ts` is a separate, partial registry for transaction helpers — extend it only when those helpers need the new type.
 
@@ -390,3 +391,5 @@ By contributing, you agree your contributions are licensed under the same terms 
 ## Questions?
 
 If you're unsure about a pattern or have suggestions for improvements, open an issue for discussion.
+
+_Last reviewed: 2026-06-17_
