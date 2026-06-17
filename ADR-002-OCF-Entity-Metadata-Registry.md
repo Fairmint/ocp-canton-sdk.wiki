@@ -36,10 +36,12 @@ Each entry (`OcfEntityRegistryEntry`) defines:
 - `ENTITY_DATA_FIELD_MAP`
 - `ENTITY_DATA_FIELD_FALLBACK_MAP`
 - `ENTITY_OBJECT_TYPE_MAP`
+- `OCF_OBJECT_TYPE_TO_ENTITY_TYPE`
 - `FIELD_TO_ENTITY_TYPE`
 - `SECURITY_ID_FIELD_TO_ENTITY_TYPE`
 
 `damlToOcf.ts` and `getCapTableState.ts` import/re-export from `batchTypes.ts`. `SupportedOcfReadType` is an alias of `OcfEntityType`.
+`OcpClient.OpenCapTable.getByObjectType()` uses `OCF_OBJECT_TYPE_TO_ENTITY_TYPE` to route an OCF `object_type` plus contract id to the matching typed reader.
 
 **Legacy `OCF_METADATA`** (`src/utils/ocfMetadata.ts`) remains separate — a partial registry (template IDs, OCF id paths) for transaction helpers only. It is not auto-derived from `ENTITY_REGISTRY`.
 

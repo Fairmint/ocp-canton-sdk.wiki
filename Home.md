@@ -192,6 +192,23 @@ await batch.execute();
 
 **Generic entity reads:** `OcpClient` exposes `get()` for all batch entity types. Recent additions use the shared `getEntityAsOcf` dispatcher: `stockRetraction`, `warrantRetraction`, `convertibleRetraction`, `equityCompensationRetraction`, `equityCompensationRelease`, `equityCompensationRepricing`, `stockPlanReturnToPool`.
 
+**Read by OCF `object_type`:** Use `OpenCapTable.getByObjectType()` when script logic already has an OCF discriminant and a contract id. The SDK owns the canonical `object_type` -> entity reader mapping, so callers do not need a local switch statement or casts.
+
+```typescript
+import { OCF_OBJECT_TYPE_TO_ENTITY_TYPE, type OcfReadableObjectType } from '@open-captable-protocol/canton';
+
+const objectType: OcfReadableObjectType = 'STOCK_CLASS';
+const result = await ocp.OpenCapTable.getByObjectType({
+  objectType,
+  contractId: stockClassContractId,
+  readAs: [issuerParty],
+});
+
+console.log(result.contractId);
+console.log(result.data.object_type); // 'STOCK_CLASS'
+console.log(OCF_OBJECT_TYPE_TO_ENTITY_TYPE[objectType]); // 'stockClass'
+```
+
 ### OcpFactory and `createFactory` (custom networks)
 
 `authorizeIssuer` exercises choices on the **`OcpFactory`** contract (`Fairmint.OpenCapTable.OcpFactory`). When **`ledger.getNetwork()`** is **mainnet** or **devnet**, **contract id** and **template id** resolve from **`ocp-factory-contract-id.json`** in the pinned **`@fairmint/open-captable-protocol-daml-js`** package—no **`createFactory`** call.
