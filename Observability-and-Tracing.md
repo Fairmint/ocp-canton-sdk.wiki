@@ -1,8 +1,8 @@
 # Observability and Tracing
 
-OCP write operations support optional **logging**, **metrics**, and **command context** forwarding to Canton. Hooks are best-effort: failures inside `SdkLogger` or `SdkMetrics` callbacks do not change ledger command outcomes.
+OCP writes optionally forward **logging**, **metrics**, and **command context** to Canton. Hook failures are best-effort and do not change ledger outcomes.
 
-Types are exported from the package root (`CommandContext`, `SdkLogger`, `SdkMetrics`, `OcpObservabilityOptions`, `CommandObservabilityOptions`).
+Types: `CommandContext`, `SdkLogger`, `SdkMetrics`, `OcpObservabilityOptions`, `CommandObservabilityOptions` (package root).
 
 ## Command context
 
@@ -98,11 +98,11 @@ Read paths and manual `CapTableBatch.build()` (submit outside the SDK) do not in
 
 ## Environment helpers caveat
 
-`OcpClient.create()`, `fromEnv()`, `forLocalNet()`, `forDevNet()`, `forTestNet()`, and `forMainNet()` build Canton clients from presets or env vars but **do not** accept `logger`, `metrics`, or `defaultContext` today. Use `new OcpClient({ ledger, … })` with injected clients when you need write observability.
+`OcpClient.create()`, `fromEnv()`, and `for*Net()` presets build Canton clients from env vars but **do not** accept observability options. Use `new OcpClient({ ledger, logger, metrics, defaultContext })` when you need hooks on writes.
 
 ## Peer dependency
 
-`traceContext` requires **`@fairmint/canton-node-sdk` ≥ 0.0.208** (see `package.json` `peerDependencies`).
+`traceContext` requires **`@fairmint/canton-node-sdk` ≥ 0.0.209** (see `package.json` `peerDependencies`).
 
 ## Examples
 
@@ -134,4 +134,6 @@ await createFactory(ledger, {
 
 ## For contributors
 
-`submitObservedTransactionTree` is the internal helper for observed writes. New ledger-mutating entry points should route through it (or equivalent) so logging, metrics, and context forwarding stay consistent.
+`submitObservedTransactionTree` is the internal helper for observed writes. Route new ledger-mutating entry points through it so hooks stay consistent.
+
+_Last reviewed: 2026-06-19_

@@ -91,7 +91,7 @@ const ocp = OcpClient.create({
 
 Bundled OCP Factory coordinates (`ocp-factory-contract-id.json` in `@fairmint/open-captable-protocol-daml-js`) apply only to **mainnet** and **devnet**.
 
-**testnet**, **scratchnet**, **custom**, and **localnet** require an explicit client-level `factory: { contractId, templateId }` (or per-call `factoryContractId` / `factoryTemplateId` on `authorize()`). Deploy with `createFactory()` when needed. See [[Home#OcpFactory and createFactory (custom networks)]].
+**testnet**, **scratchnet**, **custom**, and **localnet** require an explicit client-level `factory: { contractId, templateId }` (or per-call `factoryContractId` / `factoryTemplateId` on `authorize()`). Deploy with `createFactory()` when needed. See [[Home#ocpfactory-and-createfactory-custom-networks|OcpFactory and createFactory (custom networks)]].
 
 ## Auto-Detection
 
@@ -162,3 +162,5 @@ Important checks:
 * OAuth2 configs require `authUrl`, `clientId`, and `clientSecret`.
 * `shared-secret` auth is not allowed for `mainnet`.
 * Direct string inputs are trimmed before the resolved config is returned.
+
+_Last reviewed: 2026-06-19_

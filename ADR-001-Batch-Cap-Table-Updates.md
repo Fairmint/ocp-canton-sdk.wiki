@@ -154,3 +154,5 @@ These remain open for future ADR or issue tracking:
 
 - [DAML CapTable Contract](https://www.npmjs.com/package/@fairmint/open-captable-protocol-daml-js)
 - [OCF Specification](https://github.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF)
+
+_Last reviewed: 2026-06-19_

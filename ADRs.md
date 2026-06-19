@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADRs)
 
-This page indexes Architecture Decision Records for the OCP Canton SDK.
+This page indexes Architecture Decision Records for the OCP Canton SDK. Task tracking lives in GitHub Issues; this wiki documents ADRs only.
 
 ## ADR Index
 
@@ -66,4 +66,4 @@ An Architecture Decision Record (ADR) documents a significant architectural deci
 - [Related links]
 ```
 
-_Last reviewed: 2026-06-17_
+_Last reviewed: 2026-06-19_
