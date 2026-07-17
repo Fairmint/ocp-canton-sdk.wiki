@@ -1,18 +1,26 @@
-# OCP Canton SDK documentation moved
+# OCP Canton SDK
 
-The public documentation is now versioned with the package:
+`@open-captable-protocol/canton` is the high-level TypeScript SDK for Open Cap Table Protocol
+contracts on Canton.
 
-- [README and install](https://github.com/Fairmint/ocp-canton-sdk/blob/main/README.md)
-- [Guide index](https://github.com/Fairmint/ocp-canton-sdk/blob/main/guides/README.md)
-- [Getting started](https://github.com/Fairmint/ocp-canton-sdk/blob/main/guides/getting-started.md)
-- [Cap-table operations](https://github.com/Fairmint/ocp-canton-sdk/blob/main/guides/cap-table-operations.md)
-- [Architecture and sources of truth](https://github.com/Fairmint/ocp-canton-sdk/blob/main/guides/architecture.md)
-- [Environment and observability](https://github.com/Fairmint/ocp-canton-sdk/blob/main/guides/environment-and-observability.md)
+## Read by depth
 
-For exhaustive, version-accurate detail, follow the
-[curated public entrypoint](https://github.com/Fairmint/ocp-canton-sdk/blob/main/src/index.ts), types,
-declaration tests, and LocalNet integration tests.
+1. [[Getting started]] covers installation, client ownership, and factory coordinates.
+2. [[Cap Table operations]] explains OCF-shaped reads and atomic updates.
+3. [[Architecture]] identifies the schema, contract, package, and test boundaries.
+4. [[Environment and observability]] covers runtime configuration and command evidence.
+5. [[ADRs]] records the durable batch and entity-registry decisions.
 
-Migration review: [ocp-canton-sdk PR #444](https://github.com/Fairmint/ocp-canton-sdk/pull/444).
-The wiki history remains available for architecture archaeology, but this page intentionally
-contains no duplicate narrative.
+The supported package surface is the curated export list in
+[`src/index.ts`](https://github.com/Fairmint/ocp-canton-sdk/blob/main/src/index.ts). Generated DAML
+codecs and internal converters are not supported deep-import APIs. Use the wiki for narrative and
+drill into current source, declaration tests, and integration tests for exact behavior.
+
+## Install
+
+```bash
+npm install @open-captable-protocol/canton
+```
+
+The repository is public under GPL-3.0-only. Package metadata and the repository `LICENSE` are the
+authority for the distributed version.
