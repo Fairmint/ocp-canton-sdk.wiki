@@ -8,7 +8,7 @@ application -> OcpClient -> canton-node-sdk -> Canton Ledger JSON API
 
 ## Sources of truth
 
-1. The pinned [Open Cap Format submodule](https://github.com/Fairmint/ocp-canton-sdk/tree/main/libs/Open-Cap-Format-OCF)
+1. The pinned [Open Cap Format submodule](https://github.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF)
    defines public OCF fields and semantics.
 2. The generated DAML dependency in [`package.json`](https://github.com/Fairmint/ocp-canton-sdk/blob/main/package.json)
    defines the contract types and choices used by the checkout.

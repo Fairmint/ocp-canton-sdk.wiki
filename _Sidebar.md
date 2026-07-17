@@ -1,3 +1,5 @@
+# Navigation
+
 * [[Home]]
 * [[Getting started]]
 * [[Cap Table operations]]
