@@ -1,14 +1,26 @@
 # OCP Canton SDK
 
-Documentation lives in [dev-docs](https://github.com/Fairmint/dev-docs/blob/main/docs/onchain/ocp/canton-sdk.md).
+`@open-captable-protocol/canton` is the high-level TypeScript SDK for Open Cap Table Protocol
+contracts on Canton.
 
-- [OCP Canton SDK hub](https://github.com/Fairmint/dev-docs/blob/main/docs/onchain/ocp/canton-sdk.md)
-- [OCP developer map](https://github.com/Fairmint/dev-docs/blob/main/docs/onchain/ocp/README.md)
-- [Update lifecycle](https://github.com/Fairmint/dev-docs/blob/main/docs/onchain/ocp/update-lifecycle.md)
-- [Architecture](https://github.com/Fairmint/dev-docs/blob/main/docs/onchain/ocp/architecture.md)
-- [ADR-009: Batch cap table updates](https://github.com/Fairmint/dev-docs/blob/main/adrs/ADR-009-Batch-Cap-Table-Updates.md)
-- [ADR-010: OCF entity metadata registry](https://github.com/Fairmint/dev-docs/blob/main/adrs/ADR-010-OCF-Entity-Metadata-Registry.md)
-- [Canton SDK landscape](https://github.com/Fairmint/dev-docs/blob/main/docs/onchain/canton/sdk-landscape.md)
-- [Source repository](https://github.com/Fairmint/ocp-canton-sdk)
+## Read by depth
 
-Do not add new wiki pages.
+1. [[Getting started]] covers installation, client ownership, and factory coordinates.
+2. [[Cap Table operations]] explains OCF-shaped reads and atomic updates.
+3. [[Architecture]] identifies the schema, contract, package, and test boundaries.
+4. [[Environment and observability]] covers runtime configuration and command evidence.
+5. [[ADRs]] records the durable batch and entity-registry decisions.
+
+The supported package surface is the curated export list in
+[`src/index.ts`](https://github.com/Fairmint/ocp-canton-sdk/blob/main/src/index.ts). Generated DAML
+codecs and internal converters are not supported deep-import APIs. Use the wiki for narrative and
+drill into current source, declaration tests, and integration tests for exact behavior.
+
+## Install
+
+```bash
+npm install @open-captable-protocol/canton
+```
+
+The repository is public under GPL-3.0-only. Package metadata and the repository `LICENSE` are the
+authority for the distributed version.
